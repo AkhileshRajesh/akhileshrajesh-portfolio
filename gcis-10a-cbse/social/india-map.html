@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>India · Mineral & Energy Atlas</title>
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:oklch(0.95 0.012 85); --paper2:oklch(0.90 0.016 82);
+    --ink:oklch(0.20 0.012 60); --ink-soft:oklch(0.42 0.012 60);
+    --accent:oklch(0.60 0.155 52); --rule:oklch(0.20 0.012 60 / 0.16);
+    --good:oklch(0.48 0.10 150); --bad:oklch(0.48 0.14 28);
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:Spectral,Georgia,serif;-webkit-font-smoothing:antialiased}
+  .wrap{display:grid;grid-template-columns:1fr 340px;min-height:100vh}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  .stage{position:relative;padding:18px 18px 0}
+  svg{width:100%;height:auto;display:block}
+  .side{border-left:1px solid var(--rule);padding:22px 20px;display:flex;flex-direction:column;gap:18px;background:var(--paper2)}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent)}
+  h1{font-family:'Bodoni Moda',serif;font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-0.01em}
+  .modes{display:flex;gap:2px;border-bottom:1px solid var(--rule)}
+  .mode{flex:1;background:transparent;border:none;border-bottom:2px solid transparent;padding:14px 4px 12px;min-height:44px;cursor:pointer;
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);transition:color .2s,border-color .2s}
+  .mode[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:flex;align-items:center;gap:6px;border:1px solid var(--rule);background:transparent;color:var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+    padding:9px 11px;min-height:34px;cursor:pointer;border-radius:2px;transition:border-color .2s,background .2s}
+  .chip:hover{border-color:var(--accent)}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .note{border-top:1px solid var(--rule);padding-top:14px;min-height:150px}
+  .note h2{font-family:'Bodoni Moda',serif;font-weight:400;font-size:21px;line-height:1.15;margin-bottom:8px}
+  .note p{font-size:14.5px;line-height:1.6;color:var(--ink-soft)}
+  .cat{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px;display:inline-flex;align-items:center;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;flex:none}
+  .hint{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:oklch(0.55 0.01 60)}
+  .src{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:oklch(0.58 0.01 60);margin-top:auto;line-height:1.7}
+  .opt{display:block;width:100%;min-height:44px;text-align:left;border:1px solid var(--rule);background:transparent;color:var(--ink);
+    font-family:Spectral,Georgia,serif;font-size:15px;padding:11px 13px;cursor:pointer;margin-bottom:7px;transition:background .18s,border-color .18s}
+  .opt:hover:enabled{border-color:var(--accent)}
+  .opt.good{background:var(--good);border-color:var(--good);color:oklch(0.97 0.01 85)}
+  .opt.bad{background:var(--bad);border-color:var(--bad);color:oklch(0.97 0.01 85)}
+  .btn{border:1px solid var(--accent);background:var(--accent);color:oklch(0.97 0.01 85);padding:12px 18px;cursor:pointer;
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;width:100%}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  circle.mk{cursor:pointer}
+  text.lbl{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:.06em;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round}
+  text.st{font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:.14em;text-transform:uppercase;fill:oklch(0.52 0.012 60);pointer-events:none;paint-order:stroke;stroke:oklch(0.935 0.014 84);stroke-width:2.5px;stroke-linejoin:round}
+  @keyframes ping{0%{r:9;opacity:.9}100%{r:26;opacity:0}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage"><svg id="map" aria-label="Map of India showing mineral and energy resource locations"></svg></div>
+  <aside class="side">
+    <div>
+      <p class="eyebrow">Plate 07 · Field Atlas</p>
+      <h1>India&rsquo;s mineral &amp; energy map</h1>
+    </div>
+    <div class="modes">
+      <button class="mode" id="mExplore" aria-pressed="true">Explore</button>
+      <button class="mode" id="mPractice" aria-pressed="false">Map practice</button>
+    </div>
+
+    <div id="paneExplore" style="display:flex;flex-direction:column;gap:18px;flex:1">
+      <div>
+        <p class="eyebrow" style="margin-bottom:8px">Filter by resource</p>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div>
+        <button id="toggleNames" class="chip" aria-pressed="true">State names</button>
+      </div>
+      <div class="note" id="note"><p class="hint">Tap any marker to read its NCERT note.</p></div>
+    </div>
+
+    <div id="panePractice" style="display:none;flex-direction:column;gap:16px;flex:1">
+      <div id="pIntro">
+        <p style="font-size:15px;line-height:1.62;color:var(--ink-soft);margin-bottom:10px">Names are hidden. A pin flashes on the map — name the place. Ten locations, drawn from the ones CBSE asks for.</p>
+        <p class="eyebrow" id="pBest" style="margin-bottom:16px"></p>
+        <button class="btn" id="pStart">Start map practice</button>
+      </div>
+      <div id="pRound" style="display:none">
+        <p class="eyebrow" id="pProgress">Question 1 of 10</p>
+        <p style="font-family:'Bodoni Moda',serif;font-size:22px;line-height:1.2;margin:10px 0 4px" id="pPrompt">Name the flashing location.</p>
+        <p class="hint" id="pKind" style="margin-bottom:14px"></p>
+        <div id="pOpts"></div>
+        <p style="font-size:14.5px;line-height:1.6;color:var(--ink-soft);margin-top:12px;min-height:52px" id="pFeedback"></p>
+        <button class="btn ghost" id="pNext" style="display:none;margin-top:8px">Next →</button>
+      </div>
+      <div id="pDone" style="display:none">
+        <p class="eyebrow">Result</p>
+        <p style="font-family:'Bodoni Moda',serif;font-size:44px;line-height:1;margin:10px 0 6px" id="pScore">0 / 10</p>
+        <p style="font-size:15px;line-height:1.62;color:var(--ink-soft);margin-bottom:18px" id="pVerdict"></p>
+        <div id="pMissed" style="margin-bottom:18px"></div>
+        <button class="btn" id="pAgain">Practise again</button>
+      </div>
+    </div>
+
+    <p class="src">Boundaries · Census of India state &amp; UT geometry<br>Neighbours · Natural Earth (public domain)<br>Locations · NCERT Class 10, Chapter 5</p>
+  </aside>
+</div>
+<script>
+const CATS=[
+ {id:"iron",label:"Iron ore",color:"oklch(0.52 0.16 40)"},
+ {id:"coal",label:"Coal",color:"oklch(0.30 0.02 60)"},
+ {id:"petroleum",label:"Petroleum",color:"oklch(0.45 0.13 30)"},
+ {id:"gas",label:"Natural gas",color:"oklch(0.55 0.10 230)"},
+ {id:"copper",label:"Copper",color:"oklch(0.60 0.15 58)"},
+ {id:"bauxite",label:"Bauxite",color:"oklch(0.62 0.15 25)"},
+ {id:"manganese",label:"Manganese",color:"oklch(0.48 0.11 300)"},
+ {id:"mica",label:"Mica",color:"oklch(0.68 0.11 95)"},
+ {id:"limestone",label:"Limestone",color:"oklch(0.72 0.04 85)"},
+ {id:"thermal",label:"Thermal power",color:"oklch(0.45 0.14 20)"},
+ {id:"hydro",label:"Hydel",color:"oklch(0.50 0.11 205)"},
+ {id:"nuclear",label:"Nuclear station",color:"oklch(0.50 0.13 150)"},
+ {id:"atomic",label:"Atomic minerals",color:"oklch(0.42 0.10 165)"},
+ {id:"wind",label:"Wind",color:"oklch(0.58 0.10 185)"},
+ {id:"solar",label:"Solar",color:"oklch(0.70 0.14 80)"},
+ {id:"geo",label:"Geothermal",color:"oklch(0.50 0.13 350)"},
+ {id:"tidal",label:"Tidal",color:"oklch(0.52 0.09 240)"}
+];
+const COLOR=Object.fromEntries(CATS.map(c=>[c.id,c.color]));
+const LABEL=Object.fromEntries(CATS.map(c=>[c.id,c.label]));
+
+// [id, label, lon, lat, category, note, askable]
+const M=[
+ ["badampahar","Badampahar",86.1,22.1,"iron","Odisha–Jharkhand belt. High-grade hematite in the Mayurbhanj and Kendujhar districts.",1],
+ ["gua","Gua",85.4,22.2,"iron","Odisha–Jharkhand belt — hematite mined in Singhbhum district, Jharkhand.",1],
+ ["noamundi","Noamundi",85.5,22.25,"iron","Odisha–Jharkhand belt — high-grade hematite, Singhbhum.",1],
+ ["bailadila","Bailadila",81.2,18.6,"iron","Durg–Bastar–Chandrapur belt. 14 deposits of super-high-grade hematite; exported to Japan and South Korea via Vishakhapatnam port.",1],
+ ["kudremukh","Kudremukh",75.3,13.2,"iron","Ballari–Chitradurga–Chikkamagaluru–Tumakuru belt. A 100% export unit; ore moves as slurry through a pipeline to a port near Mangaluru.",1],
+ ["goa-iron","Goa belt",74.1,15.4,"iron","Maharashtra–Goa belt. Ore is not of very high quality but is efficiently exploited; exported via Marmagao port.",0],
+ ["jharia","Jharia",86.4,23.7,"coal","Damodar valley · Gondwana coal. Underground fires burn uncontrollably — the township is being relocated in phases.",1],
+ ["raniganj","Raniganj",87.1,23.6,"coal","Damodar valley · Gondwana metallurgical coal, West Bengal.",1],
+ ["bokaro","Bokaro",85.9,23.7,"coal","Damodar valley · Gondwana coal, Jharkhand.",1],
+ ["neyveli","Neyveli",79.5,11.6,"coal","Principal lignite reserves of India, used to generate electricity.",1],
+ ["godavari","Godavari valley",79.5,18.7,"coal","Gondwana coal of the Godavari valley.",0],
+ ["meghalaya","Meghalaya",91.3,25.3,"coal","Tertiary coal (~55 million years). Also Assam, Arunachal Pradesh and Nagaland.",0],
+ ["mumbai-high","Mumbai High",71.7,19.6,"petroleum","Offshore field in the Arabian Sea — the most important petroleum-producing area of India.",1],
+ ["ankleshwar","Ankleshwar",73.0,21.6,"petroleum","The most important field of Gujarat.",1],
+ ["digboi","Digboi",95.6,27.4,"petroleum","Assam is the oldest oil-producing state. Also Naharkatiya and Moran–Hugrijan.",1],
+ ["cambay","Gulf of Khambhat",72.5,22.4,"gas","Natural gas reserves along the Gujarat coast.",0],
+ ["kg","Krishna–Godavari",82.0,16.2,"gas","Large natural gas reserves discovered on the east coast.",1],
+ ["hvj","Hazira (HVJ)",72.6,21.1,"gas","Start of the 1,700 km Hazira–Vijaipur–Jagdishpur pipeline built by GAIL.",1],
+ ["balaghat","Balaghat",80.2,21.8,"copper","Malanjkhand mines, Madhya Pradesh — a leading copper producer.",1],
+ ["khetri","Khetri",75.8,28.0,"copper","Copper belt of Rajasthan.",1],
+ ["singhbhum","Singhbhum",86.2,22.6,"copper","Copper mining belt of Jharkhand.",0],
+ ["panchpatmali","Panchpatmali",82.6,18.8,"bauxite","Koraput district — India's most important bauxite deposit. Odisha produced ~65% of national output in 2018–19.",1],
+ ["amarkantak","Amarkantak plateau",81.7,22.7,"bauxite","Bauxite of the Amarkantak plateau and Maikal hills.",0],
+ ["bilaspur","Bilaspur–Katni",80.4,23.8,"bauxite","Bauxite plateau region of Madhya Pradesh.",0],
+ ["balaghat-mn","Balaghat (Mn)",80.25,21.95,"manganese","Madhya Pradesh leads manganese production with ~33% share.",0],
+ ["nagpur-mn","Nagpur belt",79.1,21.1,"manganese","Maharashtra manganese belt (~27% share).",0],
+ ["koderma","Koderma",85.6,24.5,"mica","Koderma–Gaya–Hazaribagh belt on the northern edge of the Chota Nagpur plateau — India's leading mica belt.",1],
+ ["nellore","Nellore belt",79.9,14.4,"mica","Andhra Pradesh — produces the best quality mica.",1],
+ ["ajmer","Ajmer",74.6,26.4,"mica","Major mica-producing area of Rajasthan.",1],
+ ["raj-lime","Rajasthan limestone",74.5,25.6,"limestone","Rajasthan leads limestone production (22%) — raw material for cement and flux for blast furnaces.",0],
+ ["singrauli","Singrauli",82.7,24.2,"thermal","Major coal-based thermal power complex.",0],
+ ["korba","Korba",82.7,22.4,"thermal","Chhattisgarh — thermal power from Gondwana coal.",0],
+ ["bhakra","Bhakra Nangal",76.4,31.4,"hydro","Multipurpose hydel project on the Sutlej.",1],
+ ["dvc","Damodar Valley",86.5,23.9,"hydro","Damodar Valley Corporation multipurpose project.",0],
+ ["kopili","Kopili Hydel",92.8,25.9,"hydro","Hydel project in the north-east.",1],
+ ["tarapur","Tarapur",72.7,19.8,"nuclear","Nuclear power station · Maharashtra.",1],
+ ["rawatbhata","Rawat Bhata",75.6,24.9,"nuclear","Nuclear power station · Rajasthan.",1],
+ ["kakrapara","Kakrapara",73.4,21.2,"nuclear","Nuclear power station · Gujarat.",1],
+ ["narora","Narora",78.4,28.2,"nuclear","Nuclear power station · Uttar Pradesh.",1],
+ ["kaiga","Kaiga",74.45,14.86,"nuclear","Nuclear power station · Karnataka.",1],
+ ["kalpakkam","Kalpakkam",80.17,12.5,"nuclear","Nuclear power station · Tamil Nadu.",1],
+ ["jaduguda","Jaduguda",86.4,22.7,"atomic","Uranium from Jharkhand fuels India's nuclear programme; thorium also from the Aravallis.",0],
+ ["monazite","Monazite sands",76.6,8.6,"atomic","Monazite sands of Kerala are rich in thorium.",1],
+ ["nagarcoil","Nagarcoil",77.4,8.2,"wind","The largest wind farm cluster in India runs from Nagarcoil to Madurai.",1],
+ ["jaisalmer","Jaisalmer",70.9,26.9,"wind","Effective use of wind energy in Rajasthan.",1],
+ ["guj-solar","Gujarat",71.5,23.2,"solar","India is expected to become a major producer of solar power.",0],
+ ["raj-solar","Rajasthan",74.0,26.6,"solar","Very high solar potential across the Thar region.",0],
+ ["manikaran","Manikaran",77.4,32.0,"geo","Experimental geothermal project, Parvati valley, Himachal Pradesh.",1],
+ ["puga","Puga Valley",78.3,33.2,"geo","Second experimental geothermal project, Ladakh.",1],
+ ["khambhat","Gulf of Khambhat",72.5,21.5,"tidal","Ideal location for tidal energy.",1],
+ ["kuchchh","Gulf of Kuchchh",69.8,22.5,"tidal","Ideal location for tidal energy.",1],
+ ["sundarban","Sundarban delta",88.9,21.9,"tidal","Gangetic delta of West Bengal — tidal potential.",1]
+].map(([id,label,lon,lat,cat,note,ask])=>({id,label,lon,lat,cat,note,ask}));
+
+const W=760,H=880;
+let active=new Set(), selected=null, showNames=true, mode="explore";
+let proj,path;
+
+const chips=document.getElementById("chips");
+const allBtn=document.createElement("button");
+allBtn.className="chip";allBtn.setAttribute("aria-pressed","true");allBtn.textContent="All";
+allBtn.onclick=()=>{active.clear();sync();};
+chips.appendChild(allBtn);
+CATS.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="chip";b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="dot" style="background:'+c.color+'"></span>'+c.label;
+  b.onclick=()=>{active.has(c.id)?active.delete(c.id):active.add(c.id);sync();};
+  b.dataset.cat=c.id;chips.appendChild(b);
+});
+
+const svg=d3.select("#map").attr("viewBox","0 0 "+W+" "+H);
+const gWorld=svg.append("g"),gStates=svg.append("g"),gNames=svg.append("g"),gPing=svg.append("g"),gMk=svg.append("g");
+
+Promise.all([
+  fetch("topojson/india.json").then(r=>r.json()),
+  fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then(r=>r.json()).catch(()=>null)
+]).then(([ind,world])=>{
+  const states=topojson.feature(ind,ind.objects.states);
+  proj=d3.geoMercator().fitExtent([[34,34],[W-34,H-34]],states);
+  path=d3.geoPath(proj);
+
+  if(world){
+    const feats=topojson.feature(world,world.objects.countries).features.filter(f=>f.properties.name!=="India");
+    gWorld.selectAll("path").data(feats).join("path").attr("d",path)
+      .attr("fill","oklch(0.90 0.014 82)").attr("stroke","oklch(0.20 0.012 60 / 0.16)").attr("stroke-width",.6);
+  }
+
+  gStates.selectAll("path.state").data(states.features).join("path")
+    .attr("class","state").attr("d",path)
+    .attr("fill","oklch(0.935 0.014 84)")
+    .attr("stroke","oklch(0.20 0.012 60 / 0.45)").attr("stroke-width",.65)
+    .append("title").text(d=>d.properties.st_nm||"");
+
+  gStates.append("path")
+    .attr("d",path(topojson.merge(ind,ind.objects.states.geometries)))
+    .attr("fill","none").attr("stroke","oklch(0.20 0.012 60)").attr("stroke-width",1.5);
+
+  gNames.selectAll("text").data(states.features.filter(d=>path.area(d)>320)).join("text")
+    .attr("class","st").attr("text-anchor","middle")
+    .attr("x",d=>path.centroid(d)[0]).attr("y",d=>path.centroid(d)[1])
+    .text(d=>(d.properties.st_nm||""));
+
+  document.getElementById("toggleNames").onclick=e=>{
+    showNames=!showNames;e.currentTarget.setAttribute("aria-pressed",showNames?"true":"false");
+    gNames.style("display",showNames?null:"none");
+  };
+
+  draw();
+});
+
+function draw(){
+  gMk.selectAll("g.mkg").data(M,d=>d.id).join(enter=>{
+    const g=enter.append("g").attr("class","mkg")
+      .attr("transform",d=>{const p=proj([d.lon,d.lat]);return "translate("+p[0]+","+p[1]+")";});
+    g.append("circle").attr("class","mk").attr("r",5.5)
+      .attr("fill",d=>COLOR[d.cat]).attr("stroke","oklch(0.95 0.012 85)").attr("stroke-width",1.5)
+      .on("click",(e,d)=>{if(mode==="explore"){selected=d.id;sync();}})
+      .on("mouseenter",(e,d)=>{if(mode==="explore"){selected=d.id;sync();}});
+    g.append("text").attr("class","lbl").attr("x",9).attr("y",3.5).text(d=>d.label);
+    return g;
+  });
+  sync();
+}
+
+function sync(){
+  allBtn.setAttribute("aria-pressed",active.size===0?"true":"false");
+  chips.querySelectorAll("[data-cat]").forEach(b=>b.setAttribute("aria-pressed",active.has(b.dataset.cat)?"true":"false"));
+
+  if(mode==="practice"){
+    gNames.style("display","none");
+    const cur=Q[qi];
+    gMk.selectAll("g.mkg").each(function(d){
+      const g=d3.select(this);
+      const isCur=cur&&d.id===cur.id;
+      const revealed=isCur&&answered;
+      g.style("opacity",isCur?1:0.13).style("pointer-events","none");
+      g.select("circle").attr("r",isCur?8:4).attr("stroke-width",isCur?2.5:1)
+        .attr("fill",isCur&&answered?(correctPick?"oklch(0.48 0.10 150)":"oklch(0.48 0.14 28)"):COLOR[d.cat]);
+      g.select("text").style("opacity",revealed?1:0);
+    });
+    return;
+  }
+
+  gNames.style("display",showNames?null:"none");
+  gMk.selectAll("g.mkg").each(function(d){
+    const on=active.size===0||active.has(d.cat);
+    const sel=selected===d.id;
+    const g=d3.select(this);
+    g.style("opacity",on?1:0.12).style("pointer-events",on?"all":"none");
+    g.select("circle").attr("r",sel?8:5.5).attr("stroke-width",sel?2.5:1.5).attr("fill",COLOR[d.cat]);
+    g.select("text").style("opacity",on&&(active.size>0||sel)?1:0);
+  });
+  const note=document.getElementById("note");
+  const d=M.find(m=>m.id===selected);
+  note.innerHTML=d
+    ? '<span class="cat"><span class="dot" style="background:'+COLOR[d.cat]+'"></span>'+LABEL[d.cat]+'</span><h2>'+d.label+'</h2><p>'+d.note+'</p>'
+    : '<p class="hint">Tap any marker to read its NCERT note.</p>';
+}
+
+/* ---------- Map practice ---------- */
+let Q=[],qi=0,score=0,answered=false,correctPick=false,missed=[];
+const $=id=>document.getElementById(id);
+
+function setMode(m){
+  mode=m;
+  $("mExplore").setAttribute("aria-pressed",m==="explore"?"true":"false");
+  $("mPractice").setAttribute("aria-pressed",m==="practice"?"true":"false");
+  $("paneExplore").style.display=m==="explore"?"flex":"none";
+  $("panePractice").style.display=m==="practice"?"flex":"none";
+  gPing.selectAll("*").remove();
+  if(m==="explore"){Q=[];qi=0;$("pIntro").style.display="block";$("pRound").style.display="none";$("pDone").style.display="none";}
+  sync();
+}
+$("mExplore").onclick=()=>setMode("explore");
+$("mPractice").onclick=()=>setMode("practice");
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function loadBest(){try{return JSON.parse(localStorage.getItem("beneathIndia.mapBest")||"null");}catch(e){return null;}}
+function saveBest(sc,total){
+  const prev=loadBest();
+  if(!prev||sc>prev.score){try{localStorage.setItem("beneathIndia.mapBest",JSON.stringify({score:sc,total:total}));}catch(e){}}
+}
+function showBest(){
+  const b=loadBest();
+  const el=$("pBest");
+  el.textContent=b?("Your best · "+b.score+" / "+b.total):"";
+}
+
+function startPractice(){
+  const pool=M.filter(m=>m.ask);
+  Q=shuffle(pool.slice()).slice(0,10);
+  qi=0;score=0;missed=[];
+  $("pIntro").style.display="none";$("pDone").style.display="none";$("pRound").style.display="block";
+  renderQ();
+}
+$("pStart").onclick=startPractice;
+$("pAgain").onclick=startPractice;
+showBest();
+
+function renderQ(){
+  answered=false;correctPick=false;
+  const cur=Q[qi];
+  $("pProgress").textContent="Question "+(qi+1)+" of "+Q.length+" · score "+score;
+  $("pKind").textContent="";
+  $("pFeedback").textContent="";
+  $("pNext").style.display="none";
+
+  const sameCat=shuffle(M.filter(m=>m.id!==cur.id&&m.cat===cur.cat));
+  const otherCat=shuffle(M.filter(m=>m.id!==cur.id&&m.cat!==cur.cat));
+  const distractors=sameCat.concat(otherCat).slice(0,3);
+  const opts=shuffle([cur].concat(distractors));
+  const box=$("pOpts");box.innerHTML="";
+  opts.forEach(o=>{
+    const b=document.createElement("button");
+    b.className="opt";b.textContent=o.label;
+    b.onclick=()=>{
+      if(answered)return;
+      answered=true;correctPick=o.id===cur.id;
+      if(correctPick){score++;b.classList.add("good");$("pFeedback").textContent=cur.note;}
+      else{
+        b.classList.add("bad");missed.push(cur);
+        Array.from(box.children).forEach((c,i)=>{if(opts[i].id===cur.id)c.classList.add("good");});
+        $("pFeedback").textContent="It is "+cur.label+". "+cur.note;
+      }
+      $("pKind").textContent=LABEL[cur.cat];
+      Array.from(box.children).forEach(c=>c.disabled=true);
+      $("pProgress").textContent="Question "+(qi+1)+" of "+Q.length+" · score "+score;
+      $("pNext").style.display="block";
+      $("pNext").textContent=qi+1<Q.length?"Next →":"See result →";
+      sync();
+    };
+    box.appendChild(b);
+  });
+
+  gPing.selectAll("*").remove();
+  const p=proj([cur.lon,cur.lat]);
+  gPing.append("circle").attr("cx",p[0]).attr("cy",p[1]).attr("r",9)
+    .attr("fill","none").attr("stroke",COLOR[cur.cat]).attr("stroke-width",2)
+    .style("animation","ping 1.6s ease-out infinite");
+  sync();
+}
+
+$("pNext").onclick=()=>{
+  if(qi+1<Q.length){qi++;renderQ();}
+  else{
+    $("pRound").style.display="none";$("pDone").style.display="block";
+    gPing.selectAll("*").remove();
+    saveBest(score,Q.length);showBest();
+    $("pScore").textContent=score+" / "+Q.length;
+    $("pVerdict").textContent=score>=9?"Board ready. You could label this map blind."
+      :score>=7?"Close. Revise the ones you missed and go again."
+      :score>=4?"Shaky on place names — walk the Explore mode belt by belt first."
+      :"Start in Explore mode, then come back.";
+    const mb=$("pMissed");
+    if(missed.length){
+      mb.innerHTML='<p class="eyebrow" style="margin-bottom:8px">Revise these</p>'+
+        missed.map(m=>'<p style="font-size:14.5px;line-height:1.55;color:var(--ink-soft);margin-bottom:8px"><strong>'+m.label+'</strong> — '+m.note+'</p>').join("");
+    } else mb.innerHTML='<p style="font-size:14.5px;color:var(--ink-soft)">Nothing missed.</p>';
+  }
+};
+</script>
+</body>
+</html>

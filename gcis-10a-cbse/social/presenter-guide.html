@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  doc-page:not(:defined) { visibility: hidden; }
+  body { margin: 0; }
+  a { color: oklch(0.52 0.15 45); text-decoration: none; }
+  a:hover { color: oklch(0.35 0.09 45); }
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+
+<doc-page>
+
+<section class="page" style="background:oklch(0.97 0.008 85);color:oklch(0.18 0.012 55);font-family:Spectral,Georgia,serif;padding:0.42in 0.46in 0.32in;display:flex;flex-direction:column;gap:12px">
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid oklch(0.18 0.012 55);padding-bottom:9px">
+    <div>
+      <p style="margin:0 0 3px;font-family:'JetBrains Mono',monospace;font-size:6.6pt;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Beneath India &middot; Flip Class Session Guide</p>
+      <h1 style="margin:0;font-family:'Bodoni Moda',serif;font-weight:400;font-size:23pt;line-height:1;letter-spacing:-0.015em">Minerals and Energy Resources</h1>
+    </div>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.16em;text-transform:uppercase;text-align:right;line-height:1.85;color:oklch(0.42 0.012 55)">Grade 10 A &middot; GCIS<br>6 periods &middot; 240 minutes</p>
+  </div>
+
+  <div>
+    <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Session overview</p>
+    <table style="width:100%;border-collapse:collapse;font-size:8pt">
+      <thead>
+        <tr style="border-bottom:1.5px solid oklch(0.18 0.012 55)">
+          <th style="text-align:left;padding:3px 6px 3px 0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;font-weight:400;width:38px">Per.</th>
+          <th style="text-align:left;padding:3px 6px 3px 0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;font-weight:400">Focus</th>
+          <th style="text-align:left;padding:3px 6px 3px 0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;font-weight:400">Website section</th>
+          <th style="text-align:left;padding:3px 6px 3px 0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;font-weight:400">Activity</th>
+          <th style="text-align:right;padding:3px 0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;font-weight:400;width:34px">Min</th>
+        </tr>
+      </thead>
+      <tbody>
+        <sc-for list="{{ overview }}" as="o" hint-placeholder-count="6">
+          <tr style="border-bottom:1px solid oklch(0.18 0.012 55 / 0.14)">
+            <td style="padding:3.6px 6px 3.6px 0;font-family:'JetBrains Mono',monospace;font-size:6.8pt;color:oklch(0.52 0.15 45);vertical-align:top">{{ o.p }}</td>
+            <td style="padding:3.6px 6px 3.6px 0;font-weight:600;vertical-align:top;line-height:1.3">{{ o.focus }}</td>
+            <td style="padding:3.6px 6px 3.6px 0;vertical-align:top;line-height:1.3;font-size:7.6pt;color:oklch(0.36 0.012 55)">{{ o.site }}</td>
+            <td style="padding:3.6px 6px 3.6px 0;vertical-align:top;line-height:1.3;font-size:7.6pt;color:oklch(0.36 0.012 55)">{{ o.act }}</td>
+            <td style="padding:3.6px 0;font-family:'JetBrains Mono',monospace;font-size:6.8pt;text-align:right;vertical-align:top">{{ o.min }}</td>
+          </tr>
+        </sc-for>
+        <tr>
+          <td colspan="4" style="padding:5px 6px 0 0;font-family:'JetBrains Mono',monospace;font-size:6.6pt;letter-spacing:0.16em;text-transform:uppercase">Total session</td>
+          <td style="padding:5px 0 0;font-family:'JetBrains Mono',monospace;font-size:7.4pt;text-align:right;font-weight:500">240</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px">
+    <div style="border:1px solid oklch(0.52 0.15 45 / 0.5);padding:8px 10px">
+      <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Explanation &amp; Content Team &mdash; 18 members</p>
+      <div style="display:grid;gap:3px">
+        <sc-for list="{{ contentTeam }}" as="c" hint-placeholder-count="6">
+          <p style="margin:0;font-size:7.8pt;line-height:1.4">&bull; {{ c }}</p>
+        </sc-for>
+      </div>
+    </div>
+    <div style="border:1px solid oklch(0.18 0.012 55 / 0.28);padding:8px 10px;background:oklch(0.93 0.014 84)">
+      <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Technical Team &mdash; 10 members</p>
+      <div style="display:grid;gap:3px">
+        <sc-for list="{{ techTeam }}" as="t" hint-placeholder-count="6">
+          <p style="margin:0;font-size:7.8pt;line-height:1.4">&bull; {{ t }}</p>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Before period 1 &mdash; setup checklist</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 16px">
+      <sc-for list="{{ setup }}" as="s" hint-placeholder-count="6">
+        <p style="margin:0;font-size:7.7pt;line-height:1.42">&#9633; {{ s }}</p>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;border-top:1px solid oklch(0.18 0.012 55 / 0.2);padding-top:6px;display:flex;justify-content:space-between">
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.48 0.012 55)">Page 1 &mdash; Overview, teams, setup</p>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.48 0.012 55)">&copy; 2026&ndash;27 Grade 10A &bull; GCIS</p>
+  </div>
+</section>
+
+<sc-for list="{{ pages }}" as="pg" hint-placeholder-count="3">
+<section class="page" style="background:oklch(0.97 0.008 85);color:oklch(0.18 0.012 55);font-family:Spectral,Georgia,serif;padding:0.42in 0.46in 0.32in;display:flex;flex-direction:column;gap:11px">
+
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:2px solid oklch(0.18 0.012 55);padding-bottom:7px">
+    <p style="margin:0;font-family:'Bodoni Moda',serif;font-size:14pt;line-height:1">{{ pg.title }}</p>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.42 0.012 55)">{{ pg.range }}</p>
+  </div>
+
+  <sc-for list="{{ pg.periods }}" as="p" hint-placeholder-count="2">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:oklch(0.18 0.012 55);color:oklch(0.97 0.008 85);padding:5px 9px">
+        <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.6pt;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.85 0.12 62)">{{ p.label }}</p>
+        <p style="margin:0;font-family:'Bodoni Moda',serif;font-size:11.5pt;line-height:1;flex:1">{{ p.name }}</p>
+        <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.6pt;letter-spacing:0.18em">{{ p.min }} min</p>
+      </div>
+
+      <table style="width:100%;border-collapse:collapse;font-size:7.8pt">
+        <tbody>
+          <sc-for list="{{ p.blocks }}" as="b" hint-placeholder-count="4">
+            <tr style="border-bottom:1px solid oklch(0.18 0.012 55 / 0.13)">
+              <td style="padding:3.2px 7px 3.2px 0;font-family:'JetBrains Mono',monospace;font-size:6.4pt;color:oklch(0.52 0.15 45);vertical-align:top;width:34px;white-space:nowrap">{{ b.t }}</td>
+              <td style="padding:3.2px 7px 3.2px 0;font-weight:600;vertical-align:top;line-height:1.32;width:96px">{{ b.what }}</td>
+              <td style="padding:3.2px 0;vertical-align:top;line-height:1.36;color:oklch(0.3 0.012 55)">{{ b.detail }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+        <div style="border-left:2px solid oklch(0.52 0.15 45);padding-left:7px">
+          <p style="margin:0 0 2px;font-family:'JetBrains Mono',monospace;font-size:6pt;letter-spacing:0.18em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Content team</p>
+          <p style="margin:0;font-size:7.6pt;line-height:1.4">{{ p.content }}</p>
+        </div>
+        <div style="border-left:2px solid oklch(0.42 0.012 55);padding-left:7px">
+          <p style="margin:0 0 2px;font-family:'JetBrains Mono',monospace;font-size:6pt;letter-spacing:0.18em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Technical team</p>
+          <p style="margin:0;font-size:7.6pt;line-height:1.4">{{ p.tech }}</p>
+        </div>
+      </div>
+
+      <p style="margin:0;font-size:7.6pt;line-height:1.4;background:oklch(0.93 0.014 84);padding:5px 8px"><strong style="font-weight:600">Student participation &mdash;</strong> {{ p.participation }}</p>
+    </div>
+  </sc-for>
+
+  <div style="margin-top:auto;border-top:1px solid oklch(0.18 0.012 55 / 0.2);padding-top:6px;display:flex;justify-content:space-between">
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.48 0.012 55)">{{ pg.foot }}</p>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.48 0.012 55)">&copy; 2026&ndash;27 Grade 10A &bull; GCIS</p>
+  </div>
+</section>
+</sc-for>
+
+<section class="page" style="background:oklch(0.97 0.008 85);color:oklch(0.18 0.012 55);font-family:Spectral,Georgia,serif;padding:0.42in 0.46in 0.32in;display:flex;flex-direction:column;gap:12px">
+
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:2px solid oklch(0.18 0.012 55);padding-bottom:7px">
+    <p style="margin:0;font-family:'Bodoni Moda',serif;font-size:14pt;line-height:1">Reference &mdash; scripts, integration points, contingency</p>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Page 5</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div style="border:1px solid oklch(0.52 0.15 45 / 0.5);padding:8px 10px">
+        <p style="margin:0 0 4px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Opening the session &mdash; 3 min, period 1</p>
+        <p style="margin:0;font-size:8.1pt;line-height:1.48">&ldquo;Almost everything in this room began as a mineral pulled out of the earth &mdash; the desks, the fan, the bus we came in, even our toothpaste. Over the next six periods we're going to teach Chapter Five ourselves, using something we built: <strong style="font-weight:600">Beneath India</strong>. Twenty-four chapters, an interactive map with every place name the board asks for, and a practice zone. Twenty-eight of us made it, guided by Nimisha Ma'am. You won't just watch &mdash; you'll be answering on the map and taking the quiz yourselves.&rdquo;</p>
+      </div>
+
+      <div style="border:1px solid oklch(0.52 0.15 45 / 0.5);padding:8px 10px">
+        <p style="margin:0 0 4px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Closing the session &mdash; 4 min, period 6</p>
+        <p style="margin:0;font-size:8.1pt;line-height:1.48">&ldquo;Workable mineral deposits are about <strong style="font-weight:600">one percent</strong> of the earth's crust, and they took millions of years to form &mdash; which is why this chapter ends on conservation, and so do we. Teaching it taught us more than reading it ten times would have. Thank you to <strong style="font-weight:600">Nimisha Ma'am</strong> for guiding us, and to all twenty-eight contributors. The site stays open for your revision &mdash; and as the chapter says, <em>energy saved is energy produced.</em>&rdquo;</p>
+      </div>
+
+      <div>
+        <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Interactive Map &mdash; integration points</p>
+        <div style="display:grid;gap:3.4px">
+          <sc-for list="{{ mapPoints }}" as="m" hint-placeholder-count="5">
+            <p style="margin:0;font-size:7.7pt;line-height:1.4">&bull; {{ m }}</p>
+          </sc-for>
+        </div>
+      </div>
+
+      <div>
+        <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Board Map Practice &mdash; how to run it</p>
+        <div style="display:grid;gap:3.4px">
+          <sc-for list="{{ practicePoints }}" as="m" hint-placeholder-count="4">
+            <p style="margin:0;font-size:7.7pt;line-height:1.4">&bull; {{ m }}</p>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div>
+        <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Quiz &amp; Practice Zone &mdash; how to run it</p>
+        <div style="display:grid;gap:3.4px">
+          <sc-for list="{{ quizPoints }}" as="m" hint-placeholder-count="5">
+            <p style="margin:0;font-size:7.7pt;line-height:1.4">&bull; {{ m }}</p>
+          </sc-for>
+        </div>
+      </div>
+
+      <div>
+        <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Revision activities &mdash; periods 5 &amp; 6</p>
+        <div style="display:grid;gap:3.4px">
+          <sc-for list="{{ revision }}" as="m" hint-placeholder-count="5">
+            <p style="margin:0;font-size:7.7pt;line-height:1.4">&bull; {{ m }}</p>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="background:oklch(0.93 0.014 84);padding:8px 10px">
+        <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">If something goes wrong</p>
+        <div style="display:grid;gap:3.4px">
+          <sc-for list="{{ contingency }}" as="c" hint-placeholder-count="4">
+            <p style="margin:0;font-size:7.7pt;line-height:1.4"><strong style="font-weight:600">{{ c.if }}</strong> {{ c.then }}</p>
+          </sc-for>
+        </div>
+      </div>
+
+      <div>
+        <p style="margin:0 0 5px;font-family:'JetBrains Mono',monospace;font-size:6.4pt;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Likely questions</p>
+        <div style="display:grid;gap:5px">
+          <sc-for list="{{ qa }}" as="q" hint-placeholder-count="5">
+            <div>
+              <p style="margin:0;font-size:7.7pt;line-height:1.36;font-weight:600">{{ q.q }}</p>
+              <p style="margin:0;font-size:7.5pt;line-height:1.38;color:oklch(0.34 0.012 55)">{{ q.a }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:auto;border-top:1px solid oklch(0.18 0.012 55 / 0.2);padding-top:6px;display:flex;justify-content:space-between">
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.48 0.012 55)">Page 5 &mdash; Reference</p>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:6.2pt;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.48 0.012 55)">&copy; 2026&ndash;27 Grade 10A &bull; GCIS</p>
+  </div>
+</section>
+
+</doc-page>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const OVERVIEW = [
+  ["01", "Introduction & what a mineral is", "Cover, ch. 1–3", "Toothpaste hunt · classification sort", "40"],
+  ["02", "Occurrence & distribution", "Ch. 4–6, Atlas", "Occurrence tabs · first map tour", "40"],
+  ["03", "Ferrous minerals — iron & manganese", "Ch. 8–10, Atlas", "Iron-belt map filter · chart reading", "40"],
+  ["04", "Non-ferrous & non-metallic", "Ch. 11–15", "Board Map Practice round 1", "40"],
+  ["05", "The cost, coal, petroleum, electricity", "Ch. 16–22", "Jharia discussion · coal slider", "40"],
+  ["06", "Non-conventional energy & revision", "Ch. 23–24, Practice, Quiz", "Board Map Practice 2 · quiz · credits", "40"]
+];
+
+const CONTENT_TEAM = [
+  "Lead: Aarav. Two presenters per period, rotating — everyone speaks at least once across the six periods.",
+  "Deliver the explanation for each chapter using the site as the visual; never read the screen aloud.",
+  "Run the discussion prompts: Haban's question, the Jharia case file, rat-hole mining, conservation.",
+  "Read out board-focus boxes at the end of each segment and dictate what the class should note down.",
+  "Handle all subject questions from the class; escalate only what the site cannot answer.",
+  "Hold the Presenter Guide and keep each period to time."
+];
+
+const TECH_TEAM = [
+  "Lead: Akhilesh. One operator at the laptop per period, one backup seated nearby.",
+  "Open the site and cache it before period 1; verify the map draws on the classroom network.",
+  "Drive navigation — field index, presenter route, atlas filters, tabs, sliders. The presenter never touches the laptop.",
+  "Run Board Map Practice and the quiz: start rounds, read options, advance only after the class answers.",
+  "Record class scores from each practice and quiz round for the wrap-up.",
+  "Fix or work around anything that misbehaves without interrupting the presenter."
+];
+
+const SETUP = [
+  "Open the site once on the classroom laptop, on the school network, so the map and fonts cache.",
+  "Test the projector at 1920×1080 and check the smallest text is readable from the back row.",
+  "Scroll the whole page once so every lazy-loaded image is fetched.",
+  "Open the atlas, run one practice question, and answer one quiz question to confirm all three work.",
+  "Have this guide printed — one copy per presenter, one at the laptop.",
+  "Keep the NCERT textbook open as the fallback if the network fails."
+];
+
+const PAGES = [
+  {
+    title: "Periods 1 & 2 — Foundations",
+    range: "0:00 – 1:20 · 80 minutes",
+    foot: "Page 2 — Periods 1 & 2",
+    periods: [
+      {
+        label: "Period 01", name: "Introduction & what a mineral is", min: "40",
+        blocks: [
+          ["0–3", "Opening", "Read the opening script (page 5). Show the cover, then jump to ch. 1."],
+          ["3–10", "Hook", "Ch. 1 — Haban's question. Ask the class to list five things in the room made from minerals before revealing the toothpaste field note."],
+          ["10–24", "Teach", "Ch. 2 — the definition, verbatim. Hardest diamond, softest talc, over 2,000 minerals. Geographer vs geologist."],
+          ["24–34", "Teach", "Ch. 3 — Fig. 5.1 classification. Metallic (ferrous, non-ferrous, precious), non-metallic, energy minerals."],
+          ["34–40", "Wrap", "Board-focus box. Class writes the definition and the three branches; two-question oral check."]
+        ],
+        content: "Aarav opens. Two presenters take ch. 1–2 and ch. 3. Dictate the definition word for word — it is a one-mark question.",
+        tech: "Cache check done. Drive the index; hold on the quote plate so the class can copy the definition.",
+        participation: "Five-minute \"minerals in this room\" list, called out and grouped on the board into the three branches."
+      },
+      {
+        label: "Period 02", name: "Occurrence & distribution + first map tour", min: "40",
+        blocks: [
+          ["0–4", "Recall", "Three quick questions on last period's definition and branches."],
+          ["4–16", "Teach", "Ch. 4 — flip the two tabs live: veins and lodes, then beds and layers. Give the examples for each."],
+          ["16–26", "Teach", "Ch. 5 — residual mass, placer deposits, ocean waters. Include the rat-hole mining case file."],
+          ["26–32", "Teach", "Ch. 6 — why distribution is uneven: peninsular rocks, sedimentary flanks, alluvial plains."],
+          ["32–40", "Map", "First atlas tour — all filters off, then peninsula vs northern plains. Set the map homework."]
+        ],
+        content: "Two presenters split ch. 4–5 and ch. 6. Ask the class to predict which mode each mineral comes from before revealing it.",
+        tech: "Operate the occurrence tabs on cue. Open the atlas with filters cleared for the distribution point.",
+        participation: "\"Guess the mode\" — call out bauxite, gold, coal, salt and have the class name the mode of occurrence."
+      }
+    ]
+  },
+  {
+    title: "Periods 3 & 4 — Metals and minerals",
+    range: "1:20 – 2:40 · 80 minutes",
+    foot: "Page 3 — Periods 3 & 4",
+    periods: [
+      {
+        label: "Period 03", name: "Ferrous minerals — iron ore & manganese", min: "40",
+        blocks: [
+          ["0–4", "Recall", "Five modes of occurrence, called out around the class."],
+          ["4–12", "Teach", "Ch. 8 — ferrous minerals are three-fourths of metallic production. Magnetite 70% vs hematite 50–60%."],
+          ["12–26", "Map", "Ch. 9 with the atlas filtered to Iron ore. Walk all four belts; stress the ports — Bailadila to Vishakhapatnam, Kudremukh to Mangaluru by slurry pipeline, Goa to Marmagao."],
+          ["26–34", "Teach", "Ch. 10 — manganese. 10 kg per tonne of steel. Read Fig. 5.3 shares off the chart together."],
+          ["34–40", "Wrap", "Class copies the belt-to-port table. Oral check on the two ore grades."]
+        ],
+        content: "This is the highest-yield period for marks. Two presenters: one on ore grades, one on the belts. Insist on belt-with-port pairs.",
+        tech: "Filter the atlas to Iron ore and open Bailadila and Kudremukh markers on cue. Keep the belt cards visible while the class writes.",
+        participation: "Class fills the belt-to-port table in their notes, then two students name a belt and its port from memory at the board."
+      },
+      {
+        label: "Period 04", name: "Non-ferrous, non-metallic & first map test", min: "40",
+        blocks: [
+          ["0–3", "Recall", "Name the four iron-ore belts."],
+          ["3–9", "Teach", "Ch. 11–12 — non-ferrous reserves are not satisfactory. Copper: Balaghat, Khetri, Singhbhum, Malanjkhand."],
+          ["9–17", "Teach", "Ch. 13 — bauxite as a residual deposit. Odisha 65%, Panchpatmali. Napoleon III fact."],
+          ["17–25", "Teach", "Ch. 14–15 — mica's four properties and its belts; limestone for cement and blast-furnace flux."],
+          ["25–38", "Practice", "Board Map Practice round 1 — ten questions, class answers aloud before each click."],
+          ["38–40", "Wrap", "Record the class score. Assign the missed locations for revision."]
+        ],
+        content: "Two presenters on metals and non-metals. Drill mica's four properties as a list — it is a standard three-mark question.",
+        tech: "Switch the atlas to Map practice, start the round, read each option aloud, click only after the class commits. Note every miss.",
+        participation: "Whole-class map test: hands up per option, majority answer clicked, score tracked on the board."
+      }
+    ]
+  },
+  {
+    title: "Periods 5 & 6 — Cost, energy and revision",
+    range: "2:40 – 4:00 · 80 minutes",
+    foot: "Page 4 — Periods 5 & 6",
+    periods: [
+      {
+        label: "Period 05", name: "Hazards, conservation, coal, petroleum, electricity", min: "40",
+        blocks: [
+          ["0–3", "Recall", "Two questions from the map practice misses."],
+          ["3–13", "Discuss", "Ch. 16–17 — hazards of mining and the Jharia case file. Let the image sit; run a short discussion on the human cost."],
+          ["13–19", "Teach", "Ch. 18 — conservation. One percent of the crust, finite and non-renewable, three steps."],
+          ["19–29", "Teach", "Ch. 19–20 — conventional vs non-conventional; drag the coal slider peat to anthracite. Gondwana vs Tertiary fields."],
+          ["29–37", "Teach", "Ch. 21–22 — petroleum as the nodal industry, anticlines and fault traps; gas grid and CNG/PNG; hydel vs thermal."],
+          ["37–40", "Wrap", "Board-focus boxes for coal and petroleum dictated into notes."]
+        ],
+        content: "Slow down for Jharia — this is the ethical heart of the chapter and it earns discussion marks. Two presenters plus one discussion moderator.",
+        tech: "Drive the coal slider slowly while the presenter narrates each grade. Hold the Jharia image full-screen during the discussion.",
+        participation: "Four-minute discussion: \"Should mining continue at Jharia?\" Two students argue each side, class votes."
+      },
+      {
+        label: "Period 06", name: "Non-conventional energy, revision & close", min: "40",
+        blocks: [
+          ["0–10", "Teach", "Ch. 23 — tap through the three flip cards: nuclear, solar, wind. Names and locations for each."],
+          ["10–17", "Teach", "Ch. 24 — biogas, tidal, geothermal, then the conservation-of-energy quote plate."],
+          ["17–24", "Practice", "Board Map Practice round 2 — compare against round 1 and show the improvement."],
+          ["24–32", "Quiz", "Ten-question self-test, run as a whole-class activity with the running score visible."],
+          ["32–36", "Revise", "Practice Zone — one 1-mark, one 3-mark and one 5-mark question; show the NCERT exercises and crossword tabs."],
+          ["36–40", "Close", "Credits page, then the closing script (page 5)."]
+        ],
+        content: "Aarav closes. Point the class at the Practice Zone and Dig a Little Deeper for their own revision before the test.",
+        tech: "Run both rounds and the quiz. Have the Credits page pre-loaded in a second tab so the close is seamless.",
+        participation: "Team quiz — split the class in two, alternate questions, keep score. Winners read the closing quote."
+      }
+    ]
+  }
+];
+
+const MAP_POINTS = [
+  "Period 2 — filters cleared: everything clusters in the peninsula; the northern plains are almost devoid of economic minerals.",
+  "Period 3 — filter Iron ore: the four belts, then the ports. This is where board marks are won.",
+  "Period 3 — filter Manganese and cross-check against the Fig. 5.3 chart on screen.",
+  "Period 5 — filter Coal: Gondwana in the Damodar valley, Tertiary in the north-east; then Petroleum and Natural gas.",
+  "Period 6 — filter Nuclear station: all six, with their states. Then Wind, Solar, Geothermal and Tidal.",
+  "Any period — click a marker to show its NCERT note. All 52 locations carry one; state names toggle on and off."
+];
+
+const PRACTICE_POINTS = [
+  "Switch the atlas to the Map practice tab — state names disappear, which is exactly the board map question.",
+  "A pin pings; read the four options aloud and let the class commit before the operator clicks.",
+  "Get one wrong deliberately in round 1 so the class sees the correction and the note.",
+  "Ten questions, live score, and a revise-these list of every miss — copy that list to the board as homework.",
+  "Run it twice, in periods 4 and 6, and show the improvement between rounds."
+];
+
+const QUIZ_POINTS = [
+  "Ten questions spanning the whole chapter, scored live in the section header.",
+  "Run it as a team contest: split the class, alternate questions, keep score on the board.",
+  "An answer cannot be changed once picked, so it works as a genuine test — let the class commit first.",
+  "Right answers turn green and the explanation opens either way; read the explanation aloud each time.",
+  "Nine or more reads \"board ready\" — use the verdict line as the closing motivation."
+];
+
+const REVISION = [
+  "Practice Zone, 1 Mark tab: rapid-fire definitions and one-liners around the class.",
+  "3 Marks and 5 Marks tabs: read the question, let the class attempt it, then open the model answer.",
+  "NCERT Exercises tab: the four MCQs as a class vote, then the 30-word and 120-word model answers.",
+  "Crossword: project it and let the class solve the clues before revealing each answer.",
+  "Revision Cards: tap-to-reveal, run as a memory drill in the last minutes of any period.",
+  "Last-Minute tab: dictate the numbers and place-name lists as the pre-test summary sheet."
+];
+
+const CONTINGENCY = [
+  { if: "Map does not draw —", then: "the network blocked the map library. Use the NCERT textbook map and continue; do not debug live." },
+  { if: "Arrow keys stop moving the presenter route —", then: "click once on the page background, outside the map frame." },
+  { if: "Page loads slowly —", then: "scroll ahead during the recall activity so images load before you need them." },
+  { if: "Projector text too small —", then: "press Ctrl and minus once; the layout reflows cleanly." },
+  { if: "Running behind —", then: "cut the discussion in period 5 to two minutes and the crossword in period 6 entirely." }
+];
+
+const QA = [
+  ["Where did the content come from?",
+   "Entirely NCERT Class 10 Contemporary India II, Chapter 5, Reprint 2026-27. Every fact was cross-checked against the textbook."],
+  ["Who built what?",
+   "The Technical Team of ten, led by Akhilesh, built the site. The Explanation & Content Team of eighteen, led by Aarav, wrote and verified the content."],
+  ["How is the map accurate?",
+   "Boundaries come from published Census of India state and district geometry drawn on a Mercator projection — nothing is hand-drawn."],
+  ["Is anything beyond the syllabus?",
+   "No. Dig a Little Deeper lists only the textbook's own open investigations."],
+  ["Can the class use it to revise?",
+   "Yes — the Practice Zone has 1, 3 and 5-mark questions, the NCERT exercises, the crossword and revision cards. It needs no login and works offline once opened."],
+  ["What did you learn from building it?",
+   "That teaching the chapter forced us to understand it. Deciding what to leave out was harder than adding more."]
+];
+
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      overview: OVERVIEW.map(([p, focus, site, act, min]) => ({ p, focus, site, act, min })),
+      contentTeam: CONTENT_TEAM,
+      techTeam: TECH_TEAM,
+      setup: SETUP,
+      pages: PAGES,
+      mapPoints: MAP_POINTS,
+      practicePoints: PRACTICE_POINTS,
+      quizPoints: QUIZ_POINTS,
+      revision: REVISION,
+      contingency: CONTINGENCY,
+      qa: QA.map(([q, a]) => ({ q, a }))
+    };
+  }
+}
+
+</script>
+</body>
+</html>

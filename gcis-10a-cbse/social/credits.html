@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; background: oklch(0.14 0.012 55); }
+  body { margin: 0; background: oklch(0.14 0.012 55); }
+  * { box-sizing: border-box; }
+  a { color: oklch(0.82 0.13 62); text-decoration: none; }
+  a:hover { color: oklch(0.92 0.09 62); }
+  ::selection { background: oklch(0.78 0.13 62); color: oklch(0.14 0.012 55); }
+  @keyframes kb { from { transform: scale(1.02); } to { transform: scale(1.12) translateY(-1.5%); } }
+  @keyframes glow { 0%,100% { opacity: 0.5; } 50% { opacity: 0.9; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</helmet>
+
+<div style="font-family:Spectral,Georgia,serif;color:oklch(0.96 0.008 85);background:oklch(0.14 0.012 55);overflow-x:hidden">
+
+<section data-screen-label="Credits Title" style="position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden">
+  <img src="src/assets/india-aerial.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.3;animation:kb 40s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%, oklch(0.14 0.012 55 / 0.45), oklch(0.12 0.012 55 / 0.94) 72%)"></div>
+  <div style="position:relative;text-align:center;padding:100px 32px;max-width:960px">
+    <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:34px">
+      <span style="height:1px;width:56px;background:oklch(0.78 0.13 62 / 0.5);display:block"></span>
+      <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.34em;text-transform:uppercase;color:oklch(0.78 0.13 62)">Beneath India</p>
+      <span style="height:1px;width:56px;background:oklch(0.78 0.13 62 / 0.5);display:block"></span>
+    </div>
+    <h1 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(38px,7.4vw,96px);line-height:0.94;letter-spacing:-0.025em;margin:0;text-wrap:balance">Credits &amp;<br>Acknowledgements</h1>
+    <div style="width:64px;height:1px;background:oklch(0.78 0.13 62);margin:44px auto 34px"></div>
+    <p style="margin:0 0 10px;font-family:'Bodoni Moda',serif;font-style:italic;font-size:clamp(18px,2.4vw,25px);line-height:1.4;color:oklch(0.96 0.008 85 / 0.9)">An Interactive Digital Learning Experience</p>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;text-transform:uppercase;line-height:2;color:oklch(0.96 0.008 85 / 0.6)">CBSE Class 10 Geography<br>Chapter 5 &middot; Minerals and Energy Resources</p>
+  </div>
+  <p style="position:absolute;bottom:26px;left:0;right:0;text-align:center;margin:0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.4);animation:glow 3.4s ease-in-out infinite">Scroll for the credits</p>
+</section>
+
+<section data-screen-label="Guided By" style="padding:120px 32px;display:flex;justify-content:center">
+  <div data-reveal style="max-width:620px;width:100%;text-align:center;border:1px solid oklch(0.96 0.008 85 / 0.14);background:oklch(0.96 0.008 85 / 0.04);backdrop-filter:blur(18px);padding:60px 40px">
+    <p style="margin:0 0 30px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.32em;text-transform:uppercase;color:oklch(0.78 0.13 62)">Guided by</p>
+    <p style="margin:0;font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,5.4vw,58px);line-height:1.05;letter-spacing:-0.015em">Nimisha Ma'am</p>
+    <div style="width:44px;height:1px;background:oklch(0.78 0.13 62 / 0.6);margin:28px auto"></div>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.66)">Project Mentor &amp; Guide</p>
+  </div>
+</section>
+
+<section data-screen-label="The Teams" style="padding:0 32px 110px">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1px">
+      <sc-for list="{{ teams }}" as="t" hint-placeholder-count="2">
+        <div style="background:oklch(0.155 0.012 55);box-shadow:0 0 0 1px oklch(0.96 0.008 85 / 0.13);padding:48px 40px 44px">
+          <p style="margin:0 0 8px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:oklch(0.78 0.13 62)">{{ t.kicker }}</p>
+          <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(25px,3.2vw,34px);line-height:1.1;margin:0 0 34px">{{ t.name }}</h2>
+          <p style="margin:0 0 8px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.45)">Team Lead</p>
+          <p style="margin:0 0 34px;font-family:'Bodoni Moda',serif;font-size:29px;line-height:1.1;color:oklch(0.88 0.10 62)">{{ t.lead }}</p>
+          <p style="margin:0 0 16px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.45)">{{ t.membersLabel }}</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:11px 20px">
+            <sc-for list="{{ t.members }}" as="m" hint-placeholder-count="10">
+              <p style="margin:0;font-size:17.5px;line-height:1.35;color:oklch(0.96 0.008 85 / 0.88)">{{ m }}</p>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Project Statistics" style="padding:0 32px 110px">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <p style="margin:0 0 34px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:oklch(0.78 0.13 62);text-align:center">Project statistics</p>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px">
+      <sc-for list="{{ stats }}" as="s" hint-placeholder-count="6">
+        <div style="background:oklch(0.155 0.012 55);box-shadow:0 0 0 1px oklch(0.96 0.008 85 / 0.13);padding:38px 22px;text-align:center;min-width:0">
+          <p style="{{ s.nStyle }}">{{ s.n }}</p>
+          <p style="margin:14px 0 0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.22em;text-transform:uppercase;line-height:1.8;color:oklch(0.96 0.008 85 / 0.62)">{{ s.label }}</p>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Project Information" style="padding:0 32px 110px">
+  <div data-reveal style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px">
+    <div>
+      <p style="margin:0 0 26px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:oklch(0.78 0.13 62)">Project information</p>
+      <div style="display:grid;gap:0;border-top:1px solid oklch(0.96 0.008 85 / 0.14)">
+        <sc-for list="{{ info }}" as="i" hint-placeholder-count="5">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:16px 0;border-bottom:1px solid oklch(0.96 0.008 85 / 0.14)">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.5);flex:none">{{ i.k }}</span>
+            <span style="font-size:17.5px;line-height:1.4;text-align:right">{{ i.v }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div>
+      <p style="margin:0 0 26px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:oklch(0.78 0.13 62)">GCIS core values</p>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px">
+        <sc-for list="{{ values }}" as="v" hint-placeholder-count="4">
+          <div style="background:oklch(0.155 0.012 55);box-shadow:0 0 0 1px oklch(0.96 0.008 85 / 0.13);padding:30px 14px;text-align:center;min-width:0">
+            <p style="margin:0;font-family:'Bodoni Moda',serif;font-size:36px;line-height:1;color:oklch(0.78 0.13 62 / 0.75)">{{ v.i }}</p>
+            <p style="margin:12px 0 0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.8)">{{ v.t }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Acknowledgements" style="padding:0 32px 120px">
+  <div data-reveal style="max-width:760px;margin:0 auto;border:1px solid oklch(0.96 0.008 85 / 0.14);background:oklch(0.96 0.008 85 / 0.04);backdrop-filter:blur(18px);padding:56px 44px">
+    <p style="margin:0 0 30px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.3em;text-transform:uppercase;color:oklch(0.78 0.13 62)">Acknowledgements</p>
+    <p style="margin:0 0 22px;font-size:18.5px;line-height:1.78;color:oklch(0.96 0.008 85 / 0.88);text-wrap:pretty">Our deepest gratitude to <strong style="font-weight:600">Nimisha Ma'am</strong>, whose guidance shaped this project from a chapter in a textbook into an experience. Every correction, every question she pushed us to answer, is somewhere in these pages.</p>
+    <p style="margin:0 0 22px;font-size:18.5px;line-height:1.78;color:oklch(0.96 0.008 85 / 0.88);text-wrap:pretty">To the <strong style="font-weight:600">Technical Team</strong>, who built the maps, the practice modes and every interaction — and to the <strong style="font-weight:600">Explanation &amp; Content Team</strong>, who read the chapter until they could teach it, then wrote it so a classmate would understand.</p>
+    <p style="margin:0;font-size:18.5px;line-height:1.78;color:oklch(0.96 0.008 85 / 0.88);text-wrap:pretty">And to our <strong style="font-weight:600">classmates of 10 A</strong> and everyone who tested, questioned and cheered us on — thank you. This was made by {{ totalWords }} people, not one.</p>
+  </div>
+</section>
+
+<section data-screen-label="Final Thank You" style="position:relative;min-height:92vh;display:flex;align-items:center;justify-content:center;overflow:hidden;border-top:1px solid oklch(0.96 0.008 85 / 0.1)">
+  <img src="src/assets/wind.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.22;animation:kb 44s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%, oklch(0.14 0.012 55 / 0.5), oklch(0.12 0.012 55 / 0.95) 74%)"></div>
+  <div style="position:relative;text-align:center;padding:110px 32px;max-width:880px">
+    <blockquote style="margin:0;font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-size:clamp(28px,4.8vw,56px);line-height:1.16;text-wrap:balance">&ldquo;Knowledge is the greatest resource of all.&rdquo;</blockquote>
+    <div style="width:64px;height:1px;background:oklch(0.78 0.13 62);margin:50px auto"></div>
+    <p style="margin:0 0 26px;font-family:'Bodoni Moda',serif;font-size:clamp(22px,3.2vw,34px);line-height:1.2;color:oklch(0.96 0.008 85 / 0.94)">Thank you for exploring with us.</p>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.3em;text-transform:uppercase;line-height:2.2;color:oklch(0.78 0.13 62)">Grade 10 A &middot; GCIS<br>2026&ndash;27</p>
+  </div>
+</section>
+
+<footer style="padding:44px 32px;border-top:1px solid oklch(0.96 0.008 85 / 0.1)">
+  <div style="max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:baseline">
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.45)">&copy; 2026&ndash;27 Grade 10A &bull; Global City International School (CBSE)</p>
+    <a href="index.html" style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.22em;text-transform:uppercase">&larr; Back to the expedition</a>
+  </div>
+</footer>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const TEAMS = [
+  ["Build & interaction", "Technical Team", "Akhilesh",
+   ["Vijayant", "Guru", "Lalith", "Saanvi", "Ritu", "Nandhitha", "Milan", "Sarang", "Theertha"]],
+  ["Research & writing", "Explanation & Content Team", "Aarav",
+   ["Archish", "Bhadrish", "Diya", "Hemakshi", "Kruthika", "Lakshitha", "Mayukha", "Nakshathra",
+    "Rithikka", "Sanaa", "Sarvesh", "Tanisha", "Tarun", "Vedant", "Yajas", "Keerat", "Anay"]]
+];
+
+const INFO = [
+  ["School", "Global City International School (CBSE)"],
+  ["Grade & section", "10 A"],
+  ["Academic year", "2026–27"],
+  ["Subject", "Geography"],
+  ["Chapter", "Minerals and Energy Resources"]
+];
+
+const VALUES = [["G", "Gratitude"], ["C", "Caring"], ["I", "Integrity"], ["S", "Synergy"]];
+
+class Component extends DCLogic {
+  componentDidMount() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const targets = document.querySelectorAll("[data-reveal]");
+    if (reduce) { targets.forEach(t => { t.style.opacity = "1"; }); return; }
+    targets.forEach(t => {
+      t.style.opacity = "0";
+      t.style.transform = "translateY(30px)";
+      t.style.transition = "opacity 900ms cubic-bezier(0.22,1,0.36,1), transform 900ms cubic-bezier(0.22,1,0.36,1)";
+    });
+    this.rev = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = "1";
+          e.target.style.transform = "none";
+          this.rev.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.05 });
+    targets.forEach(t => this.rev.observe(t));
+  }
+
+  componentWillUnmount() { if (this.rev) this.rev.disconnect(); }
+
+  renderVals() {
+    const tech = TEAMS[0][3].length + 1;
+    const expl = TEAMS[1][3].length + 1;
+    return {
+      teams: TEAMS.map(([kicker, name, lead, members]) => ({
+        kicker, name, lead, members,
+        membersLabel: "Members · " + members.length
+      })),
+      stats: [
+        { n: tech + expl, label: "Student contributors" },
+        { n: tech, label: "Technical team members" },
+        { n: expl, label: "Explanation & content team members" },
+        { n: 1, label: "Project mentor" },
+        { n: 1, label: "Interactive educational website" },
+        { n: "NCERT", label: "Based on CBSE Class 10 Geography" }
+      ].map(st => ({
+        n: st.n, label: st.label,
+        nStyle: "margin:0;font-family:'Bodoni Moda',serif;line-height:1;color:oklch(0.85 0.12 62);" +
+          (typeof st.n === "number"
+            ? "font-size:clamp(42px,5.4vw,62px)"
+            : "font-size:clamp(24px,2.6vw,32px);letter-spacing:0.04em;padding-top:14px;padding-bottom:12px")
+      })),
+      totalWords: ["twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty"][tech + expl - 24] || String(tech + expl),
+      info: INFO.map(([k, v]) => ({ k, v })),
+      values: VALUES.map(([i, t]) => ({ i, t }))
+    };
+  }
+}
+
+</script>
+</body>
+</html>

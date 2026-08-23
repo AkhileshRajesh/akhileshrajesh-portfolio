@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Spectral:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; background: oklch(0.95 0.012 85); }
+  body { margin: 0; background: oklch(0.95 0.012 85); }
+  * { box-sizing: border-box; }
+  a { color: oklch(0.52 0.15 45); text-decoration: none; }
+  a:hover { color: oklch(0.35 0.09 45); }
+  ::selection { background: oklch(0.58 0.16 48); color: oklch(0.96 0.01 85); }
+  @keyframes kb { from { transform: scale(1) translate(0,0); } to { transform: scale(1.09) translate(-1.5%,-1%); } }
+  @keyframes pulse { 0%,100% { opacity: .35; transform: scale(1); } 50% { opacity: 0; transform: scale(2.4); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</helmet>
+
+<div style="font-family:Spectral,Georgia,serif;color:oklch(0.19 0.012 55);background:oklch(0.95 0.012 85);overflow-x:hidden">
+
+<div style="position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none">
+  <div style="height:100%;background:oklch(0.58 0.16 48);transform-origin:left;width:100%;transform:scaleX(0)" ref="{{ barRef }}"></div>
+</div>
+
+<div style="position:fixed;top:16px;left:16px;z-index:55;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+  <button onClick="{{ toggleIndex }}" style="display:flex;align-items:center;gap:12px;border:1px solid oklch(0.19 0.012 55 / 0.25);background:oklch(0.95 0.012 85 / 0.88);backdrop-filter:blur(10px);padding:9px 13px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.19 0.012 55)" style-hover="border-color:oklch(0.58 0.16 48)">
+    <span style="color:oklch(0.52 0.15 45)">{{ counter }}</span>
+    <span style="width:1px;height:11px;background:oklch(0.19 0.012 55 / 0.25);display:block"></span>
+    <span style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ activeTitle }}</span>
+    <span style="color:oklch(0.52 0.15 45)">{{ indexGlyph }}</span>
+  </button>
+  <div style="{{ presentBarStyle }}">
+    <button onClick="{{ prevStop }}" style="background:transparent;border:none;color:oklch(0.78 0.13 62);font-family:'JetBrains Mono',monospace;font-size:14px;cursor:pointer;padding:0 4px">←</button>
+    <div style="min-width:170px">
+      <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.78 0.13 62)">{{ stopCount }}</p>
+      <p style="margin:2px 0 0;font-family:'Bodoni Moda',serif;font-size:16px;line-height:1.15;color:oklch(0.96 0.008 85)">{{ stopTitle }}</p>
+      <p style="margin:3px 0 0;font-size:12.5px;line-height:1.4;color:oklch(0.96 0.008 85 / 0.6)">{{ stopCue }}</p>
+    </div>
+    <button onClick="{{ nextStop }}" style="background:transparent;border:none;color:oklch(0.78 0.13 62);font-family:'JetBrains Mono',monospace;font-size:14px;cursor:pointer;padding:0 4px">→</button>
+    <button onClick="{{ exitPresent }}" style="background:transparent;border:none;color:oklch(0.96 0.008 85 / 0.5);font-family:'JetBrains Mono',monospace;font-size:13px;cursor:pointer;padding:0 2px">×</button>
+  </div>
+  <div style="{{ indexPanelStyle }}">
+    <button onClick="{{ startPresent }}" style="width:100%;text-align:left;background:oklch(0.16 0.012 55);border:none;color:oklch(0.85 0.13 62);padding:13px 16px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.24em;text-transform:uppercase" style-hover="color:oklch(0.96 0.008 85)">▶ Presenter route · 8 stops</button>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.52 0.15 45);padding:14px 16px 8px;margin:0">Field index</p>
+    <sc-for list="{{ chapters }}" as="c" hint-placeholder-count="6">
+      <a href="{{ c.href }}" onClick="{{ closeIndex }}" style="display:flex;gap:12px;align-items:baseline;padding:11px 16px;min-height:44px;font-size:14px;color:oklch(0.32 0.012 55)" style-hover="background:oklch(0.90 0.016 82);color:oklch(0.52 0.15 45)">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;color:oklch(0.55 0.01 60)">{{ c.num }}</span>
+        <span>{{ c.title }}</span>
+      </a>
+    </sc-for>
+  </div>
+</div>
+
+<section data-screen-label="00 Cover" style="position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img src="src/assets/hero-bailadila.jpg" alt="Aerial view of the Bailadila iron ore range in Chhattisgarh at golden hour" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.78;animation:kb 28s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 4%, oklch(0.14 0.012 55 / 0.45) 52%, oklch(0.14 0.012 55 / 0.12))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 88px;color:oklch(0.96 0.008 85)">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 22px">Chapter Five · Contemporary India II</p>
+    <h1 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(56px,11vw,148px);line-height:0.86;letter-spacing:-0.03em;margin:0;max-width:16ch;text-wrap:balance">Beneath India</h1>
+    <p style="max-width:33rem;margin:30px 0 0;font-size:19px;line-height:1.65;color:oklch(0.96 0.008 85 / 0.88);text-wrap:pretty">An expedition through the rock beneath our feet — the minerals we forge, the fuels we burn, and the true cost of pulling them out of the earth.</p>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:38px">
+      <a href="#ch01" style="display:inline-flex;align-items:center;gap:12px;border:1px solid oklch(0.78 0.13 62);background:oklch(0.78 0.13 62);color:oklch(0.16 0.012 55);padding:15px 26px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.26em;text-transform:uppercase" style-hover="background:transparent;color:oklch(0.85 0.13 62)">Begin the expedition ↓</a>
+      <a href="#atlas" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.7)" style-hover="color:oklch(0.85 0.13 62)">Jump to the atlas</a>
+      <a href="#questions" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.7)" style-hover="color:oklch(0.85 0.13 62)">Board exam practice zone</a>
+    </div>
+  </div>
+  <p style="position:absolute;bottom:22px;right:26px;margin:0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.55)">Bailadila Range · Chhattisgarh · 18.6°N</p>
+</section>
+
+<section style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:120px 32px;text-align:center">
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(44px,7vw,84px);line-height:1;margin:0;color:oklch(0.78 0.13 62)">I</p>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;margin:22px 0 14px">Act One · The Awakening</p>
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(24px,3.4vw,38px);line-height:1.2;margin:0 auto;max-width:24ch;font-weight:400">The wealth beneath our feet.</p>
+</section>
+
+<section id="ch01" data-screen-label="01 Introduction" style="position:relative;min-height:86vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/minerals-macro.jpg" alt="Macro photograph of raw crystals on dark rock" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.75;animation:kb 30s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 5%, oklch(0.14 0.012 55 / 0.4) 55%, oklch(0.14 0.012 55 / 0.1))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 72px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">01</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Introduction to Minerals</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(38px,6.6vw,82px);line-height:0.95;letter-spacing:-0.02em;margin:0;max-width:22ch;text-wrap:balance">An indispensable part of our lives.</h2>
+    <p style="max-width:34rem;margin:26px 0 0;font-size:18px;line-height:1.7;color:oklch(0.96 0.008 85 / 0.85);text-wrap:pretty">From a tiny pin to a towering building, from the food we eat to the vehicles we ride — almost everything begins as a mineral pulled from the earth's crust.</p>
+  </div>
+</section>
+
+<section style="padding:110px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,34rem) minmax(0,17rem);gap:64px;justify-content:center">
+    <div style="font-size:18.5px;line-height:1.78;color:oklch(0.26 0.012 55)">
+      <p style="margin:0 0 24px"><span style="float:left;font-family:'Bodoni Moda',serif;font-size:74px;line-height:0.78;padding:6px 12px 0 0;color:oklch(0.52 0.15 45)">H</span>aban comes to Guwahati with his father from a remote village. He sees people getting into strange house-like objects that move along the road. He also sees a "kitchen" dragging a number of houses along with it. Amazed, he asks his father, <em>"Why don't our houses move like the one we saw in Guwahati, Ba?"</em></p>
+      <p style="margin:0 0 24px">His father replies, <em>"These are not houses — they are buses and trains. Unlike our houses, these are not made of bricks and stones. Metals like iron and aluminium are used in making these. They do not move on their own. They are driven by an engine which needs energy to work."</em></p>
+      <p style="margin:0 0 24px">The earth's crust is made up of different minerals embedded in the rocks. Various metals are extracted from these minerals after proper refinement. <strong style="font-weight:600">The railway lines and the tarmac of the roads, our implements and machinery, cars, buses, trains and aeroplanes — all are made from minerals and run on power resources derived from the earth.</strong> Even the food we eat contains minerals.</p>
+      <p style="margin:0">In all stages of our development, human beings have used minerals for their livelihood, decoration, festivities, and religious and ceremonial rites.</p>
+    </div>
+    <aside style="border-top:2px solid oklch(0.19 0.012 55);padding-top:16px;align-self:start">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 14px">Field note · p. 41</p>
+      <p style="font-size:15.5px;line-height:1.65;color:oklch(0.36 0.012 55);margin:0 0 18px">Toothpaste is a mineral cabinet in a tube. Silica, limestone, aluminium oxide and phosphate minerals do the cleaning; fluoride comes from <strong style="font-weight:600">fluorite</strong>; the white is <strong style="font-weight:600">titanium oxide</strong>; the sparkle is <strong style="font-weight:600">mica</strong>. Even the tube is petroleum.</p>
+      <p style="font-size:15.5px;line-height:1.65;color:oklch(0.36 0.012 55);margin:0">Minerals are only <strong style="font-weight:600">0.3%</strong> of what we eat — yet without them the other <strong style="font-weight:600">99.7%</strong> of our food could not be used at all.</p>
+    </aside>
+  </div>
+</section>
+
+<section id="ch02" data-screen-label="02 Study of Minerals" style="padding:0 32px 100px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;border-top:1px solid oklch(0.19 0.012 55 / 0.2);padding-top:52px">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">02</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Study of Minerals</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;letter-spacing:-0.02em;margin:0 0 44px;max-width:20ch;text-wrap:balance">What, exactly, is a mineral?</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:52px;align-items:start">
+      <div style="font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">
+        <p style="margin:0 0 22px">Geologists define a mineral as <strong style="font-weight:600">a homogeneous, naturally occurring substance with a definable internal structure.</strong> Minerals are found in varied forms in nature, ranging from the hardest — <strong style="font-weight:600">diamond</strong> — to the softest — <strong style="font-weight:600">talc</strong>.</p>
+        <p style="margin:0 0 22px">Rocks are combinations of these homogeneous substances. Some rocks, such as limestone, consist of a single mineral only, but the majority contain several minerals in varying proportions. Over <strong style="font-weight:600">2,000 minerals</strong> have been identified, yet only a few are abundantly found in most rocks.</p>
+        <p style="margin:0">Which mineral forms depends on the physical and chemical conditions of formation — producing the range of colour, hardness, crystal form, lustre and density that geologists use to identify them.</p>
+      </div>
+      <div style="display:grid;gap:0;border:1px solid oklch(0.19 0.012 55 / 0.2)">
+        <div style="padding:26px 28px;border-bottom:1px solid oklch(0.19 0.012 55 / 0.2)">
+          <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">The geographer asks</p>
+          <p style="margin:0;font-size:16px;line-height:1.65;color:oklch(0.3 0.012 55)">Minerals as part of the <strong style="font-weight:600">earth's crust</strong> — for a better understanding of landforms. Interested in <strong style="font-weight:600">distribution</strong> and the economic activities that follow it.</p>
+        </div>
+        <div style="padding:26px 28px">
+          <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">The geologist asks</p>
+          <p style="margin:0;font-size:16px;line-height:1.65;color:oklch(0.3 0.012 55)">The <strong style="font-weight:600">formation</strong> of minerals, their <strong style="font-weight:600">age</strong>, and their <strong style="font-weight:600">physical and chemical composition</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:96px 32px">
+  <div data-reveal style="max-width:900px;margin:0 auto;text-align:center">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.28em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 26px">Memorise verbatim · NCERT p. 42</p>
+    <blockquote style="margin:0;font-family:'Bodoni Moda',serif;font-size:clamp(26px,4vw,46px);line-height:1.22;font-weight:400;text-wrap:balance">"A homogeneous, naturally occurring substance with a definable internal structure."</blockquote>
+  </div>
+</section>
+
+<section id="ch03" data-screen-label="03 Classification" style="padding:104px 32px;background:oklch(0.90 0.016 82)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">03</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Classification · Fig. 5.1</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5vw,60px);line-height:1.02;margin:0 0 16px;max-width:22ch;text-wrap:balance">How we sort what we find.</h2>
+    <p style="max-width:36rem;margin:0 0 52px;font-size:17.5px;line-height:1.7;color:oklch(0.34 0.012 55)">Some minerals hold metals we forge; some hold materials we grind and build with; some hold the fuels that light our cities.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Branch 01</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:27px;margin:0 0 18px">Metallic</h3>
+        <div style="display:grid;gap:12px">
+          <div style="border-left:2px solid oklch(0.52 0.15 45);padding-left:14px"><p style="margin:0;font-weight:600;font-size:15.5px">Ferrous</p><p style="margin:2px 0 0;font-size:14.5px;color:oklch(0.42 0.012 55)">Iron ore · manganese · nickel · cobalt</p></div>
+          <div style="border-left:2px solid oklch(0.52 0.15 45 / 0.45);padding-left:14px"><p style="margin:0;font-weight:600;font-size:15.5px">Non-Ferrous</p><p style="margin:2px 0 0;font-size:14.5px;color:oklch(0.42 0.012 55)">Copper · bauxite · lead · zinc · gold</p></div>
+          <div style="border-left:2px solid oklch(0.52 0.15 45 / 0.45);padding-left:14px"><p style="margin:0;font-weight:600;font-size:15.5px">Precious</p><p style="margin:2px 0 0;font-size:14.5px;color:oklch(0.42 0.012 55)">Gold · silver · platinum</p></div>
+        </div>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Branch 02</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:27px;margin:0 0 18px">Non-Metallic</h3>
+        <p style="margin:0;font-size:15.5px;line-height:1.7;color:oklch(0.32 0.012 55)">Mica · salt · potash · sulphur · granite · limestone · marble · sandstone. Ground, burnt and built with rather than smelted.</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Branch 03</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:27px;margin:0 0 18px">Energy Minerals</h3>
+        <p style="margin:0;font-size:15.5px;line-height:1.7;color:oklch(0.32 0.012 55)">Coal · petroleum · natural gas. The fossil fuels that carry the second half of this chapter.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:36px;border:1px solid oklch(0.52 0.15 45 / 0.55);background:oklch(0.95 0.012 85);padding:24px 28px;display:grid;gap:10px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0">Board focus · p. 42–43</p>
+      <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.26 0.012 55)">Definition verbatim. Hardest — <strong style="font-weight:600">diamond</strong>; softest — <strong style="font-weight:600">talc</strong>. Over <strong style="font-weight:600">2,000</strong> minerals identified. Three branches: <em>Metallic</em> (ferrous, non-ferrous, precious) · <em>Non-Metallic</em> · <em>Energy Minerals</em>.</p>
+    </div>
+  </div>
+</section>
+
+<section style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:120px 32px;text-align:center">
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(44px,7vw,84px);line-height:1;margin:0;color:oklch(0.78 0.13 62)">II</p>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;margin:22px 0 14px">Act Two · The Earth's Vaults</p>
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(24px,3.4vw,38px);line-height:1.2;margin:0 auto;max-width:24ch;font-weight:400">How the earth hides what we need.</p>
+</section>
+
+<section id="ch04" data-screen-label="04 Occurrence I" style="position:relative;min-height:80vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/coal-mine.jpg" alt="Wide view inside an underground coal mine" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.7;animation:kb 32s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 6%, oklch(0.14 0.012 55 / 0.45) 58%, oklch(0.14 0.012 55 / 0.12))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 70px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">04</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Mode of Occurrence · Part One</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(36px,6vw,76px);line-height:0.98;margin:0;max-width:20ch;text-wrap:balance">Ores, veins and layered beds.</h2>
+    <p style="max-width:34rem;margin:24px 0 0;font-size:18px;line-height:1.7;color:oklch(0.96 0.008 85 / 0.85)">Minerals live inside <strong style="font-weight:600">ores</strong> — accumulations rich enough to be worth mining. The type of formation decides the ease, and the cost, of getting them out.</p>
+  </div>
+</section>
+
+<section style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1000px;margin:0 auto">
+    <p style="margin:0 0 40px;max-width:36rem;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">The term <strong style="font-weight:600">ore</strong> describes an accumulation of any mineral mixed with other elements. The mineral content of the ore must be in <strong style="font-weight:600">sufficient concentration</strong> to make its extraction commercially viable.</p>
+    <div style="display:flex;gap:2px;border-bottom:1px solid oklch(0.19 0.012 55 / 0.2);margin-bottom:0">
+      <button onClick="{{ tabVeins }}" style="{{ tabVeinsStyle }}">Veins &amp; Lodes</button>
+      <button onClick="{{ tabBeds }}" style="{{ tabBedsStyle }}">Beds &amp; Layers</button>
+    </div>
+    <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);border-top:none;padding:34px 32px;background:oklch(0.90 0.016 82)">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:34px;align-items:start">
+        <div>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">{{ occ1Kicker }}</p>
+          <p style="margin:0;font-size:17px;line-height:1.72;color:oklch(0.26 0.012 55)">{{ occ1Body }}</p>
+        </div>
+        <div style="border-left:2px solid oklch(0.52 0.15 45);padding-left:20px">
+          <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.45 0.012 55);margin:0 0 10px">Examples</p>
+          <p style="font-family:'Bodoni Moda',serif;font-size:26px;line-height:1.25;margin:0">{{ occ1Examples }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch05" data-screen-label="05 Occurrence II" style="padding:0 32px 100px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;border-top:1px solid oklch(0.19 0.012 55 / 0.2);padding-top:52px">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">05</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Mode of Occurrence · Part Two</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5.2vw,62px);line-height:1;margin:0 0 46px;max-width:24ch;text-wrap:balance">Residual masses, placers, and the sea.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Mode iii · Residual</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:24px;margin:0 0 14px">Decomposition of surface rocks</h3>
+        <p style="margin:0 0 16px;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Surface rocks decompose; soluble constituents are removed, leaving behind a <strong style="font-weight:600">residual mass of weathered material</strong> containing ores.</p>
+        <p style="margin:0;font-family:'Bodoni Moda',serif;font-size:22px">Bauxite</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Mode iv · Placer</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:24px;margin:0 0 14px">Alluvial sands</h3>
+        <p style="margin:0 0 16px;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Minerals occur as <strong style="font-weight:600">alluvial deposits</strong> in the sands of valley floors and the base of hills. They generally contain minerals <strong style="font-weight:600">not corroded by water</strong>.</p>
+        <p style="margin:0;font-family:'Bodoni Moda',serif;font-size:22px">Gold · Silver · Tin · Platinum</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Mode v · Ocean</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:24px;margin:0 0 14px">Ocean waters &amp; beds</h3>
+        <p style="margin:0 0 16px;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Most ocean minerals are too widely diffused to be economically significant — but <strong style="font-weight:600">common salt, magnesium and bromine</strong> are largely derived from sea water. The ocean beds are rich in <strong style="font-weight:600">manganese nodules</strong>.</p>
+        <p style="margin:0;font-family:'Bodoni Moda',serif;font-size:22px">Salt · Magnesium · Bromine</p>
+      </div>
+    </div>
+    <div style="margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">
+      <div style="border:1px solid oklch(0.52 0.15 45 / 0.55);padding:24px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Board focus · p. 42–43</p>
+        <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.26 0.012 55)">All five modes in order: <strong style="font-weight:600">(i)</strong> veins &amp; lodes — igneous/metamorphic; <strong style="font-weight:600">(ii)</strong> beds &amp; layers — sedimentary; <strong style="font-weight:600">(iii)</strong> residual mass — bauxite; <strong style="font-weight:600">(iv)</strong> placer deposits — gold, silver, tin, platinum; <strong style="font-weight:600">(v)</strong> ocean waters — salt, magnesium, bromine.</p>
+      </div>
+      <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);padding:24px 28px;background:oklch(0.90 0.016 82)">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Case file · Rat-hole mining</p>
+        <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.3 0.012 55)">Most minerals in India are <strong style="font-weight:600">nationalised</strong>, but in most tribal areas of the north-east they are owned by individuals and communities. In Meghalaya, coal mining at Jowai and Cherapunjee is done by family members through long narrow tunnels — <strong style="font-weight:600">"rat-hole" mining</strong>. The National Green Tribunal declared it illegal and recommended it be stopped forthwith.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch06" data-screen-label="06 Distribution" style="position:relative;min-height:78vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/india-aerial.jpg" alt="The Indian subcontinent seen from above" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.72;animation:kb 34s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 6%, oklch(0.14 0.012 55 / 0.45) 58%, oklch(0.14 0.012 55 / 0.12))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 70px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">06</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Distribution of Minerals in India</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(36px,6vw,76px);line-height:0.98;margin:0;max-width:22ch;text-wrap:balance">Rich, varied — and unevenly given.</h2>
+    <p style="max-width:34rem;margin:24px 0 0;font-size:18px;line-height:1.7;color:oklch(0.96 0.008 85 / 0.85)">Geology decides which regions guard the coal, which the petroleum, and which have almost nothing at all.</p>
+  </div>
+</section>
+
+<section style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <p style="max-width:36rem;margin:0 0 46px;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">India is fortunate to have fairly rich and varied mineral resources. These are <strong style="font-weight:600">unevenly distributed</strong> because of differences in the geological structure, processes and time involved in their formation.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Region 01</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:25px;margin:0 0 12px">Peninsular rocks</h3>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Most of the reserves of <strong style="font-weight:600">coal, metallic minerals, mica</strong> and many other non-metallic minerals.</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Region 02</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:25px;margin:0 0 12px">Sedimentary flanks</h3>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">The western and eastern flanks of the peninsula — <strong style="font-weight:600">Gujarat and Assam</strong> — hold most of the <strong style="font-weight:600">petroleum</strong>.</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Region 03</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:25px;margin:0 0 12px">Alluvial plains</h3>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">The vast plains of north India are <strong style="font-weight:600">almost devoid</strong> of economic minerals. Rajasthan, with peninsular rock systems, holds many <strong style="font-weight:600">non-ferrous minerals</strong>.</p>
+      </div>
+    </div>
+    <p style="max-width:36rem;margin:40px 0 0;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">Concentration of mineral in the ore, ease of extraction and closeness to the market all affect the economic viability of a reserve. When the choice is favourable, a mineral <em>deposit</em> becomes a <strong style="font-weight:600">mine</strong>.</p>
+  </div>
+</section>
+
+<section id="atlas" data-screen-label="07 Atlas" style="padding:96px 0 100px;background:oklch(0.90 0.016 82)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;padding:0 32px 40px">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">07</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">The Field Atlas</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5.2vw,62px);line-height:1;margin:0 0 14px;max-width:20ch;text-wrap:balance">Every place name, on one map.</h2>
+    <p style="max-width:36rem;margin:0;font-size:17.5px;line-height:1.7;color:oklch(0.34 0.012 55)">Forty-six locations from the chapter, plotted on real coordinates. Filter by resource, then tap a marker for its note — this is the plate to rehearse before the board map question.</p>
+  </div>
+  <div style="max-width:1320px;margin:0 auto;padding:0 32px">
+    <div style="border:1px solid oklch(0.19 0.012 55 / 0.25);background:oklch(0.95 0.012 85)">
+      <iframe src="india-map.html" title="Interactive map of India's mineral and energy resources" style="{{ atlasFrameStyle }}"></iframe>
+    </div>
+  </div>
+</section>
+
+<section style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:120px 32px;text-align:center">
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(44px,7vw,84px);line-height:1;margin:0;color:oklch(0.78 0.13 62)">III</p>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;margin:22px 0 14px">Act Three · Metals of India</p>
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(24px,3.4vw,38px);line-height:1.2;margin:0 auto;max-width:26ch;font-weight:400">Iron, manganese, copper, bauxite — the metals that built a nation.</p>
+</section>
+
+<section id="ch08" data-screen-label="08 Ferrous & Iron Ore" style="padding:100px 32px 0;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">08</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Ferrous Minerals &amp; Iron Ore</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;margin:0 0 44px;max-width:20ch;text-wrap:balance">The backbone of industry.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px;align-items:start">
+      <div style="font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">
+        <p style="margin:0 0 22px">Ferrous minerals account for about <strong style="font-weight:600">three-fourths of the total value</strong> of the production of metallic minerals in India. <strong style="font-weight:600">Iron ore</strong> is the basic mineral and the backbone of industrial development.</p>
+        <p style="margin:0 0 22px"><strong style="font-weight:600">Magnetite</strong> is the finest iron ore with a very high content of iron — up to <strong style="font-weight:600">70 percent</strong> — and excellent magnetic qualities, especially valuable in the electrical industry.</p>
+        <p style="margin:0"><strong style="font-weight:600">Hematite</strong> is the most important industrial iron ore in terms of the quantity used, but has a slightly lower iron content of <strong style="font-weight:600">50–60 percent</strong>.</p>
+      </div>
+      <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);overflow:hidden">
+        <img loading="lazy" src="src/assets/iron-ore.jpg" alt="Raw iron ore with a metallic sheen" style="width:100%;height:300px;object-fit:cover;display:block">
+        <p style="margin:0;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:oklch(0.45 0.012 55);border-top:1px solid oklch(0.19 0.012 55 / 0.2)">Hematite ore · 50–60% iron</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:56px 32px 100px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+    <div style="background:oklch(0.95 0.012 85);padding:30px 26px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 14px">Magnetite</p>
+      <p style="font-family:'Bodoni Moda',serif;font-size:44px;line-height:1;margin:0">70%</p>
+      <p style="margin:12px 0 0;font-size:14.5px;line-height:1.6;color:oklch(0.42 0.012 55)">Iron content · finest ore · excellent magnetic quality</p>
+    </div>
+    <div style="background:oklch(0.95 0.012 85);padding:30px 26px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 14px">Hematite</p>
+      <p style="font-family:'Bodoni Moda',serif;font-size:44px;line-height:1;margin:0">50–60%</p>
+      <p style="margin:12px 0 0;font-size:14.5px;line-height:1.6;color:oklch(0.42 0.012 55)">Most industrially used iron ore in India</p>
+    </div>
+    <div style="background:oklch(0.95 0.012 85);padding:30px 26px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 14px">Top four states, 2018–19</p>
+      <p style="font-family:'Bodoni Moda',serif;font-size:44px;line-height:1;margin:0">97%</p>
+      <p style="margin:12px 0 0;font-size:14.5px;line-height:1.6;color:oklch(0.42 0.012 55)">Odisha · Chhattisgarh · Karnataka · Jharkhand</p>
+    </div>
+  </div>
+</section>
+
+<section id="ch09" data-screen-label="09 Iron Ore Belts" style="position:relative;min-height:76vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/hero-bailadila.jpg" alt="The Bailadila iron ore range" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.7;animation:kb 30s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 6%, oklch(0.14 0.012 55 / 0.45) 58%, oklch(0.14 0.012 55 / 0.12))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 70px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">09</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Iron Ore Belts of India</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(36px,6vw,76px);line-height:0.98;margin:0;max-width:18ch;text-wrap:balance">Four belts. One backbone.</h2>
+  </div>
+</section>
+
+<section style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+    <div style="background:oklch(0.95 0.012 85);padding:32px 30px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Belt 01</p>
+      <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:26px;margin:0 0 14px">Odisha–Jharkhand</h3>
+      <p style="margin:0;font-size:16px;line-height:1.72;color:oklch(0.32 0.012 55)">High-grade <strong style="font-weight:600">hematite</strong> in the <strong style="font-weight:600">Badampahar</strong> mines of Mayurbhanj and Kendujhar. In the adjoining <strong style="font-weight:600">Singhbhum</strong> district of Jharkhand, hematite is mined at <strong style="font-weight:600">Gua</strong> and <strong style="font-weight:600">Noamundi</strong>.</p>
+    </div>
+    <div style="background:oklch(0.95 0.012 85);padding:32px 30px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Belt 02</p>
+      <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:26px;margin:0 0 14px">Durg–Bastar–Chandrapur</h3>
+      <p style="margin:0;font-size:16px;line-height:1.72;color:oklch(0.32 0.012 55)">Chhattisgarh and Maharashtra. Very high-grade hematites in the famous <strong style="font-weight:600">Bailadila range</strong> — <strong style="font-weight:600">14 deposits</strong> of super-high-grade ore with the best physical properties for steel making. Exported to <strong style="font-weight:600">Japan and South Korea</strong> via <strong style="font-weight:600">Vishakhapatnam port</strong>.</p>
+    </div>
+    <div style="background:oklch(0.95 0.012 85);padding:32px 30px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Belt 03</p>
+      <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:26px;margin:0 0 14px">Ballari–Chitradurga–Chikkamagaluru–Tumakuru</h3>
+      <p style="margin:0;font-size:16px;line-height:1.72;color:oklch(0.32 0.012 55)">Karnataka holds large reserves. The <strong style="font-weight:600">Kudremukh</strong> mines in the Western Ghats are a <strong style="font-weight:600">100 percent export unit</strong> — among the largest deposits in the world. The ore travels as a <strong style="font-weight:600">slurry through a pipeline</strong> to a port near <strong style="font-weight:600">Mangaluru</strong>.</p>
+    </div>
+    <div style="background:oklch(0.95 0.012 85);padding:32px 30px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Belt 04</p>
+      <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:26px;margin:0 0 14px">Maharashtra–Goa</h3>
+      <p style="margin:0;font-size:16px;line-height:1.72;color:oklch(0.32 0.012 55)">Goa and the <strong style="font-weight:600">Ratnagiri</strong> district of Maharashtra. The ores are not of very high quality, yet are efficiently exploited. Iron ore is exported through <strong style="font-weight:600">Marmagao port</strong>.</p>
+    </div>
+  </div>
+  <div data-reveal style="max-width:1180px;margin:36px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">
+    <div style="border:1px solid oklch(0.52 0.15 45 / 0.55);padding:24px 28px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Board focus · p. 44</p>
+      <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.26 0.012 55)">Learn the belts with their mines and their ports: Badampahar/Gua/Noamundi · <strong style="font-weight:600">Bailadila → Vishakhapatnam</strong> · <strong style="font-weight:600">Kudremukh → Mangaluru</strong> (slurry pipeline) · <strong style="font-weight:600">Goa → Marmagao</strong>.</p>
+    </div>
+    <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);padding:24px 28px;background:oklch(0.90 0.016 82)">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Do you know?</p>
+      <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.3 0.012 55)"><strong style="font-weight:600">Kudre</strong> in Kannada means <em>horse</em> — the highest peak of the Western Ghats in Karnataka resembles a horse's face. The <strong style="font-weight:600">Bailadila</strong> hills look like the hump of an ox.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ch10" data-screen-label="10 Manganese" style="padding:96px 32px;background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">10</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.7)">Manganese · Ferrous</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;margin:0 0 20px;max-width:22ch;text-wrap:balance">Ten kilograms per tonne of steel.</h2>
+    <p style="max-width:36rem;margin:0 0 56px;font-size:18px;line-height:1.72;color:oklch(0.96 0.008 85 / 0.82)">Manganese is mainly used in the manufacturing of <strong style="font-weight:600">steel</strong> and <strong style="font-weight:600">ferro-manganese alloy</strong>. Nearly <strong style="font-weight:600">10 kg of manganese</strong> is required to manufacture one tonne of steel. It is also used in bleaching powder, insecticides and paints.</p>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 22px">Fig. 5.3 · Manganese production, state-wise share, 2018–19</p>
+    <div style="display:grid;gap:14px;max-width:820px">
+      <div style="display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:16px"><span style="font-size:15px;color:oklch(0.96 0.008 85 / 0.85)">Madhya Pradesh</span><span style="height:12px;background:oklch(0.19 0.012 55);display:block"><span style="display:block;height:100%;width:100%;background:oklch(0.78 0.13 62);max-width:100%"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:oklch(0.78 0.13 62)">33%</span></div>
+      <div style="display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:16px"><span style="font-size:15px;color:oklch(0.96 0.008 85 / 0.85)">Maharashtra</span><span style="height:12px;background:oklch(0.19 0.012 55);display:block"><span style="display:block;height:100%;width:82%;background:oklch(0.72 0.12 62)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:oklch(0.78 0.13 62)">27%</span></div>
+      <div style="display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:16px"><span style="font-size:15px;color:oklch(0.96 0.008 85 / 0.85)">Odisha</span><span style="height:12px;background:oklch(0.19 0.012 55);display:block"><span style="display:block;height:100%;width:48%;background:oklch(0.66 0.11 62)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:oklch(0.78 0.13 62)">16%</span></div>
+      <div style="display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:16px"><span style="font-size:15px;color:oklch(0.96 0.008 85 / 0.85)">Karnataka</span><span style="height:12px;background:oklch(0.19 0.012 55);display:block"><span style="display:block;height:100%;width:36%;background:oklch(0.60 0.10 62)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:oklch(0.78 0.13 62)">12%</span></div>
+      <div style="display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:16px"><span style="font-size:15px;color:oklch(0.96 0.008 85 / 0.85)">Andhra Pradesh</span><span style="height:12px;background:oklch(0.19 0.012 55);display:block"><span style="display:block;height:100%;width:30%;background:oklch(0.54 0.09 62)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:oklch(0.78 0.13 62)">10%</span></div>
+      <div style="display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:16px"><span style="font-size:15px;color:oklch(0.96 0.008 85 / 0.85)">Others</span><span style="height:12px;background:oklch(0.19 0.012 55);display:block"><span style="display:block;height:100%;width:6%;background:oklch(0.48 0.07 62)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:oklch(0.78 0.13 62)">2%</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="ch11" data-screen-label="11 Non-Ferrous" style="padding:100px 32px 0;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">11</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Non-Ferrous Minerals</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;margin:0 0 24px;max-width:20ch;text-wrap:balance">Not iron — yet vital.</h2>
+    <p style="max-width:36rem;margin:0;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">India's reserves and production of non-ferrous minerals are <strong style="font-weight:600">not very satisfactory</strong>. Yet these minerals — <strong style="font-weight:600">copper, bauxite, lead, zinc and gold</strong> — play a vital role in a number of <strong style="font-weight:600">metallurgical, engineering and electrical industries</strong>.</p>
+  </div>
+</section>
+
+<section id="ch12" data-screen-label="12 Copper" style="padding:80px 32px 0;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px;align-items:center">
+    <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);overflow:hidden">
+      <img loading="lazy" src="src/assets/copper-mine.jpg" alt="Open pit copper mine" style="width:100%;height:330px;object-fit:cover;display:block">
+      <p style="margin:0;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:oklch(0.45 0.012 55);border-top:1px solid oklch(0.19 0.012 55 / 0.2)">12 · Copper — malleable, ductile, conductive</p>
+    </div>
+    <div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 14px">Copper · p. 45</p>
+      <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(28px,3.6vw,42px);line-height:1.05;margin:0 0 20px">India is critically deficient.</h3>
+      <p style="margin:0 0 20px;font-size:17.5px;line-height:1.74;color:oklch(0.28 0.012 55)">Being malleable, ductile and a good conductor, copper is mainly used in <strong style="font-weight:600">electrical cables, electronics and the chemical industries</strong>.</p>
+      <p style="margin:0;font-size:17.5px;line-height:1.74;color:oklch(0.28 0.012 55)">The <strong style="font-weight:600">Balaghat</strong> mines in Madhya Pradesh, the <strong style="font-weight:600">Khetri</strong> mines in Rajasthan and the <strong style="font-weight:600">Singhbhum</strong> district of Jharkhand are the leading producers. The <strong style="font-weight:600">Malanjkhand</strong> mines are also famous.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ch13" data-screen-label="13 Bauxite" style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">13</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Bauxite</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,5.4vw,64px);line-height:1;margin:0 0 44px;max-width:22ch;text-wrap:balance">From clay, the metal that flies.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px;align-items:start">
+      <div style="font-size:17.5px;line-height:1.75;color:oklch(0.27 0.012 55)">
+        <p style="margin:0 0 20px">Though several ores contain aluminium, it is from <strong style="font-weight:600">bauxite</strong> — a clay-like substance — that alumina, and later aluminium, is obtained. Bauxite deposits are formed by the <strong style="font-weight:600">decomposition</strong> of a wide variety of rocks rich in aluminium silicates.</p>
+        <p style="margin:0 0 20px">Aluminium combines the <strong style="font-weight:600">strength of metals like iron</strong> with <strong style="font-weight:600">extreme lightness</strong>, good conductivity and great malleability.</p>
+        <p style="margin:0">Deposits lie mainly in the <strong style="font-weight:600">Amarkantak plateau, Maikal hills</strong> and the plateau region of <strong style="font-weight:600">Bilaspur–Katni</strong>. <strong style="font-weight:600">Odisha</strong> was the largest producer in 2018–19; <strong style="font-weight:600">Panchpatmali in Koraput district</strong> holds its most important deposits.</p>
+      </div>
+      <div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 22px">Fig. 5.5 · Bauxite production share, 2018–19</p>
+        <div style="display:grid;gap:12px">
+          <div style="display:grid;grid-template-columns:132px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14.5px">Odisha</span><span style="height:11px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:100%;background:oklch(0.52 0.15 45)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:oklch(0.45 0.012 55)">65%</span></div>
+          <div style="display:grid;grid-template-columns:132px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14.5px">Jharkhand</span><span style="height:11px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:16%;background:oklch(0.52 0.15 45)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:oklch(0.45 0.012 55)">10%</span></div>
+          <div style="display:grid;grid-template-columns:132px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14.5px">Gujarat</span><span style="height:11px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:14%;background:oklch(0.52 0.15 45)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:oklch(0.45 0.012 55)">9%</span></div>
+          <div style="display:grid;grid-template-columns:132px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14.5px">Chhattisgarh</span><span style="height:11px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:9%;background:oklch(0.52 0.15 45)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:oklch(0.45 0.012 55)">6%</span></div>
+          <div style="display:grid;grid-template-columns:132px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14.5px">Maharashtra</span><span style="height:11px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:9%;background:oklch(0.52 0.15 45)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:oklch(0.45 0.012 55)">6%</span></div>
+          <div style="display:grid;grid-template-columns:132px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14.5px">Madhya Pradesh</span><span style="height:11px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:5%;background:oklch(0.52 0.15 45)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:oklch(0.45 0.012 55)">3%</span></div>
+        </div>
+        <div style="margin-top:26px;border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.90 0.016 82);padding:20px 22px">
+          <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Interesting fact</p>
+          <p style="margin:0;font-size:15.5px;line-height:1.68;color:oklch(0.32 0.012 55)">Emperor <strong style="font-weight:600">Napoleon III</strong> wore aluminium buttons and served his most illustrious guests in aluminium utensils — the less honourable ones got gold and silver. Thirty years later, aluminium bowls were most common with the beggars of Paris.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch14" data-screen-label="14 Mica" style="position:relative;min-height:74vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/mica.jpg" alt="Layered sheets of mica" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.72;animation:kb 30s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 6%, oklch(0.14 0.012 55 / 0.45) 58%, oklch(0.14 0.012 55 / 0.12))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 70px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">14</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Non-Metallic · Mica</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(36px,6vw,74px);line-height:0.98;margin:0;max-width:22ch;text-wrap:balance">A thousand sheets in a centimetre.</h2>
+  </div>
+</section>
+
+<section style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,34rem) minmax(0,17rem);gap:64px;justify-content:center">
+    <div style="font-size:18px;line-height:1.76;color:oklch(0.26 0.012 55)">
+      <p style="margin:0 0 22px">Mica is made up of a series of <strong style="font-weight:600">plates or leaves</strong>. It splits easily into thin sheets — so thin that a <strong style="font-weight:600">thousand can be layered into a mica sheet of a few centimetres</strong>. Mica can be clear, black, green, red, yellow or brown.</p>
+      <p style="margin:0 0 22px">Because of its <strong style="font-weight:600">excellent dielectric strength, low power loss factor, insulating properties and resistance to high voltage</strong>, mica is one of the most indispensable minerals used in electric and electronic industries.</p>
+      <p style="margin:0">Deposits are found along the northern edge of the <strong style="font-weight:600">Chota Nagpur plateau</strong>. The <strong style="font-weight:600">Koderma–Gaya–Hazaribagh belt of Jharkhand</strong> is the leading producer. In Rajasthan the major area is around <strong style="font-weight:600">Ajmer</strong>; the <strong style="font-weight:600">Nellore mica belt of Andhra Pradesh</strong> produces the best quality mica.</p>
+    </div>
+    <aside style="border-top:2px solid oklch(0.19 0.012 55);padding-top:16px;align-self:start">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 14px">Four properties, four marks</p>
+      <ol style="margin:0;padding-left:20px;font-size:15.5px;line-height:1.75;color:oklch(0.34 0.012 55)">
+        <li>Excellent dielectric strength</li>
+        <li>Low power loss factor</li>
+        <li>Insulating properties</li>
+        <li>Resistance to high voltage</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<section id="ch15" data-screen-label="15 Limestone" style="padding:0 32px 100px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;border-top:1px solid oklch(0.19 0.012 55 / 0.2);padding-top:52px">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">15</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Non-Metallic · Limestone</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5vw,60px);line-height:1;margin:0 0 30px;max-width:24ch;text-wrap:balance">The raw stone of cement and steel.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:48px;align-items:start">
+      <p style="margin:0;font-size:17.5px;line-height:1.75;color:oklch(0.27 0.012 55)"><strong style="font-weight:600">Limestone</strong> is found in association with rocks composed of <strong style="font-weight:600">calcium carbonates</strong> or <strong style="font-weight:600">calcium and magnesium carbonates</strong>, in sedimentary rocks of most geological formations. It is the <strong style="font-weight:600">basic raw material for the cement industry</strong> and is <strong style="font-weight:600">essential for smelting iron ore in the blast furnace</strong>.</p>
+      <div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 20px">Fig. 5.7 · Limestone production share, 2018–19</p>
+        <div style="display:grid;gap:10px">
+          <div style="display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14px">Rajasthan</span><span style="height:10px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:100%;background:oklch(0.45 0.012 55)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.45 0.012 55)">22%</span></div>
+          <div style="display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14px">Andhra Pradesh</span><span style="height:10px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:59%;background:oklch(0.45 0.012 55)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.45 0.012 55)">13%</span></div>
+          <div style="display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14px">Madhya Pradesh</span><span style="height:10px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:59%;background:oklch(0.45 0.012 55)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.45 0.012 55)">13%</span></div>
+          <div style="display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14px">Chhattisgarh</span><span style="height:10px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:50%;background:oklch(0.45 0.012 55)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.45 0.012 55)">11%</span></div>
+          <div style="display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14px">Karnataka</span><span style="height:10px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:45%;background:oklch(0.45 0.012 55)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.45 0.012 55)">10%</span></div>
+          <div style="display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14px">Telangana</span><span style="height:10px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:32%;background:oklch(0.45 0.012 55)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.45 0.012 55)">7%</span></div>
+          <div style="display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:14px"><span style="font-size:14px">Others</span><span style="height:10px;background:oklch(0.90 0.016 82);display:block"><span style="display:block;height:100%;width:68%;background:oklch(0.62 0.012 55)"></span></span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:oklch(0.45 0.012 55)">24%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:120px 32px;text-align:center">
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(44px,7vw,84px);line-height:1;margin:0;color:oklch(0.78 0.13 62)">IV</p>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;margin:22px 0 14px">Act Four · The Cost</p>
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(24px,3.4vw,38px);line-height:1.2;margin:0 auto;max-width:26ch;font-weight:400">The ledger of extraction — human, environmental, moral.</p>
+</section>
+
+<section id="ch16" data-screen-label="16 Hazards of Mining" style="position:relative;min-height:80vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/jharia-fire.jpg" alt="Coal fire burning through cracked earth at Jharia" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.7;animation:kb 30s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 6%, oklch(0.14 0.012 55 / 0.5) 58%, oklch(0.14 0.012 55 / 0.14))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 70px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">16</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Hazards of Mining</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(36px,6vw,74px);line-height:0.98;margin:0;max-width:22ch;text-wrap:balance">A killer industry — unless we make it safer.</h2>
+    <p style="max-width:34rem;margin:24px 0 0;font-size:18px;line-height:1.7;color:oklch(0.96 0.008 85 / 0.85)">Miners inhale dust and noxious fumes. Roofs collapse. Mines flood and burn. Water and land are poisoned.</p>
+  </div>
+</section>
+
+<section style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:48px;margin-bottom:56px">
+      <p style="margin:0;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">The <strong style="font-weight:600">dust and noxious fumes</strong> inhaled by miners make them vulnerable to <strong style="font-weight:600">pulmonary diseases</strong>. The risk of <strong style="font-weight:600">collapsing mine roofs, inundation and fires</strong> in coalmines is a constant threat.</p>
+      <p style="margin:0;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">The <strong style="font-weight:600">water sources</strong> in mining regions get contaminated. Dumping of waste and slurry leads to <strong style="font-weight:600">degradation of land and soil</strong>, and increases <strong style="font-weight:600">stream and river pollution</strong>.</p>
+    </div>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 22px">Case file 16.1 · How an underground coal fire begins</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+      <div style="background:oklch(0.95 0.012 85);padding:26px 24px"><p style="font-family:'Bodoni Moda',serif;font-size:34px;margin:0 0 12px;color:oklch(0.52 0.15 45)">01</p><p style="margin:0;font-size:15.5px;line-height:1.66;color:oklch(0.32 0.012 55)">Fires start mostly from burning trash close to coal pits.</p></div>
+      <div style="background:oklch(0.95 0.012 85);padding:26px 24px"><p style="font-family:'Bodoni Moda',serif;font-size:34px;margin:0 0 12px;color:oklch(0.52 0.15 45)">02</p><p style="margin:0;font-size:15.5px;line-height:1.66;color:oklch(0.32 0.012 55)">The fire spreads to coal seams below the surface.</p></div>
+      <div style="background:oklch(0.95 0.012 85);padding:26px 24px"><p style="font-family:'Bodoni Moda',serif;font-size:34px;margin:0 0 12px;color:oklch(0.52 0.15 45)">03</p><p style="margin:0;font-size:15.5px;line-height:1.66;color:oklch(0.32 0.012 55)">Unmined coal burns with oxygen drawn from pores and mine shafts.</p></div>
+      <div style="background:oklch(0.95 0.012 85);padding:26px 24px"><p style="font-family:'Bodoni Moda',serif;font-size:34px;margin:0 0 12px;color:oklch(0.52 0.15 45)">04</p><p style="margin:0;font-size:15.5px;line-height:1.66;color:oklch(0.32 0.012 55)">People are at risk from smouldering fires and poisonous carbon-monoxide fumes rising from underground.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ch17" data-screen-label="17 Case File Jharia" style="padding:0 32px 100px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">17</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Case File · Jharia</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5vw,60px);line-height:1;margin:0 0 44px;max-width:24ch;text-wrap:balance">An entire township, to be relocated.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:24px;margin:0 0 14px">Jharia to be shifted</h3>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">The government decided to relocate an entire township because of the uncontrollable spread of underground fires burning for years in the coal belt. The shifting is being carried out in phases; coal worth thousands of crores lies unutilised beneath the town.</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:24px;margin:0 0 14px">₹300 crore in damages</h3>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">The Supreme Court asked <strong style="font-weight:600">South Eastern Coalfields Ltd</strong> to pay ₹300 crore in compensation for using forest land in Chhattisgarh — in addition to ₹50 crore already paid — under the principle of Net Present Value.</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:24px;margin:0 0 14px">"Over 50% of mines unsafe"</h3>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">After a mining disaster that killed 54 people, the chief of <strong style="font-weight:600">Bharat Coking Coal Ltd</strong> said no less than half the mines in the area did not meet basic safety standards. Only one of 41 mines was operated scientifically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:96px 32px">
+  <div data-reveal style="max-width:900px;margin:0 auto;text-align:center">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.28em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 26px">NCERT · p. 49</p>
+    <blockquote style="margin:0;font-family:'Bodoni Moda',serif;font-size:clamp(24px,3.6vw,42px);line-height:1.25;font-weight:400;text-wrap:balance">"Stricter safety regulations and implementation of environmental laws are essential to prevent mining from becoming a killer industry."</blockquote>
+  </div>
+</section>
+
+<section id="ch18" data-screen-label="18 Conservation of Minerals" style="padding:100px 32px;background:oklch(0.90 0.016 82)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">18</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Conservation of Minerals</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5.2vw,62px);line-height:1;margin:0 0 44px;max-width:24ch;text-wrap:balance">A million years to form. Decades to consume.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px;align-items:start">
+      <div style="font-size:17.5px;line-height:1.75;color:oklch(0.26 0.012 55)">
+        <p style="margin:0 0 20px">The total volume of workable mineral deposits is an insignificant fraction — <strong style="font-weight:600">one percent of the earth's crust</strong>. We are rapidly consuming mineral resources that required <strong style="font-weight:600">millions of years</strong> to be created and concentrated.</p>
+        <p style="margin:0 0 20px">Mineral resources are therefore <strong style="font-weight:600">finite and non-renewable</strong>. Continued extraction leads to <strong style="font-weight:600">increasing costs</strong> as extraction comes from greater depths, along with a decrease in quality.</p>
+        <p style="margin:0">A concerted effort must be made to use mineral resources in a <strong style="font-weight:600">planned and sustainable</strong> manner.</p>
+      </div>
+      <div style="display:grid;gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+        <div style="background:oklch(0.95 0.012 85);padding:22px 24px"><p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 8px">Step 01</p><p style="margin:0;font-size:16px;line-height:1.66;color:oklch(0.3 0.012 55)">Planned and sustainable use of every deposit.</p></div>
+        <div style="background:oklch(0.95 0.012 85);padding:22px 24px"><p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 8px">Step 02</p><p style="margin:0;font-size:16px;line-height:1.66;color:oklch(0.3 0.012 55)"><strong style="font-weight:600">Improved technologies</strong> to allow the use of low-grade ores at low cost.</p></div>
+        <div style="background:oklch(0.95 0.012 85);padding:22px 24px"><p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 8px">Step 03</p><p style="margin:0;font-size:16px;line-height:1.66;color:oklch(0.3 0.012 55)"><strong style="font-weight:600">Recycling</strong> of metals, using scrap metals and other substitutes.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:120px 32px;text-align:center">
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(44px,7vw,84px);line-height:1;margin:0;color:oklch(0.78 0.13 62)">V</p>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;margin:22px 0 14px">Act Five · The Power</p>
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(24px,3.4vw,38px);line-height:1.2;margin:0 auto;max-width:26ch;font-weight:400">The energy that moves everything we do.</p>
+</section>
+
+<section id="ch19" data-screen-label="19 Energy Resources" style="padding:100px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">19</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Energy Resources</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5.2vw,62px);line-height:1;margin:0 0 20px;max-width:24ch;text-wrap:balance">Two families of energy.</h2>
+    <p style="max-width:36rem;margin:0 0 46px;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">Energy is generated from fuel minerals like <strong style="font-weight:600">coal, petroleum, natural gas and uranium</strong>, and from <strong style="font-weight:600">electricity</strong>. Energy resources are classified as <strong style="font-weight:600">conventional</strong> and <strong style="font-weight:600">non-conventional</strong>.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px">
+      <div style="border:1px solid oklch(0.52 0.15 45 / 0.55);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 14px">Family 01</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:26px;margin:0 0 14px">Conventional</h3>
+        <p style="margin:0 0 14px;font-size:16.5px;line-height:1.7;color:oklch(0.3 0.012 55)">Firewood · cattle-dung cake · <strong style="font-weight:600">coal · petroleum · natural gas</strong> · electricity (hydel and thermal).</p>
+        <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.3 0.012 55)">More than <strong style="font-weight:600">70 percent</strong> of the energy requirement in rural households is met by firewood and cattle-dung cake — but their continuation is becoming difficult as forest area shrinks.</p>
+      </div>
+      <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);padding:30px 28px;background:oklch(0.90 0.016 82)">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 14px">Family 02</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:26px;margin:0 0 14px">Non-Conventional</h3>
+        <p style="margin:0 0 14px;font-size:16.5px;line-height:1.7;color:oklch(0.3 0.012 55)"><strong style="font-weight:600">Solar · wind · tidal · geothermal · biogas · atomic.</strong></p>
+        <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.3 0.012 55)">India is blessed with an abundance of sunlight, water, wind and biomass, and runs among the largest programmes for developing these renewable resources.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch20" data-screen-label="20 Coal" style="position:relative;min-height:76vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/coal-mine.jpg" alt="Underground coal mine" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.68;animation:kb 32s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 6%, oklch(0.14 0.012 55 / 0.48) 58%, oklch(0.14 0.012 55 / 0.14))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 70px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">20</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Coal</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(36px,6vw,74px);line-height:0.98;margin:0;max-width:22ch;text-wrap:balance">India's most abundant fossil fuel.</h2>
+  </div>
+</section>
+
+<section style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1000px;margin:0 auto">
+    <p style="margin:0 0 20px;max-width:36rem;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">Coal provides a substantial part of the nation's energy needs — for power generation, for industry and for domestic use. It is formed by the <strong style="font-weight:600">compression of plant material over millions of years</strong>, and is found in a variety of forms depending on the degree of compression and the depth and time of burial.</p>
+    <div style="margin:48px 0 0;border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.90 0.016 82);padding:32px 30px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 24px">Drag the slider · four grades of coal</p>
+      <input type="range" min="0" max="3" step="1" value="{{ coalIndex }}" onInput="{{ setCoal }}" aria-label="Coal grade" style="width:100%;accent-color:oklch(0.52 0.15 45);cursor:pointer">
+      <div style="display:flex;justify-content:space-between;margin:10px 0 30px;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;color:oklch(0.45 0.012 55)">
+        <span>Peat</span><span>Lignite</span><span>Bituminous</span><span>Anthracite</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px;align-items:start">
+        <div>
+          <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:36px;margin:0 0 6px">{{ coalName }}</h3>
+          <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0">{{ coalCarbon }}</p>
+        </div>
+        <p style="margin:0;font-size:17px;line-height:1.72;color:oklch(0.28 0.012 55)">{{ coalBody }}</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:44px">
+      <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);padding:26px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Gondwana · ~200 million years</p>
+        <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.3 0.012 55)">Metallurgical coal of the <strong style="font-weight:600">Damodar valley</strong> (West Bengal–Jharkhand). Important coalfields: <strong style="font-weight:600">Jharia, Raniganj, Bokaro</strong>. Also the <strong style="font-weight:600">Godavari, Mahanadi, Son and Wardha</strong> valleys.</p>
+      </div>
+      <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);padding:26px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Tertiary · ~55 million years</p>
+        <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.3 0.012 55)">Deposits of the north-eastern states — <strong style="font-weight:600">Meghalaya, Assam, Arunachal Pradesh and Nagaland</strong>.</p>
+      </div>
+    </div>
+    <p style="margin:34px 0 0;font-size:17px;line-height:1.72;color:oklch(0.3 0.012 55);max-width:36rem">Remember: coal is a <strong style="font-weight:600">bulky material</strong> which loses weight on burning, so heavy industries and thermal power stations are located on or near the coalfields.</p>
+  </div>
+</section>
+
+<section id="ch21" data-screen-label="21 Petroleum & Gas" style="position:relative;min-height:74vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/petroleum.jpg" alt="Offshore petroleum rig" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.7;animation:kb 30s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 6%, oklch(0.14 0.012 55 / 0.46) 58%, oklch(0.14 0.012 55 / 0.14))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 70px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">21</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Petroleum &amp; Natural Gas</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(36px,6vw,74px);line-height:0.98;margin:0;max-width:20ch;text-wrap:balance">The nodal industry.</h2>
+  </div>
+</section>
+
+<section style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:52px;align-items:start">
+      <div style="font-size:17.5px;line-height:1.75;color:oklch(0.27 0.012 55)">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 16px">Petroleum · p. 51</p>
+        <p style="margin:0 0 20px">Petroleum is the next major energy source after coal. It provides fuel for heat and lighting, lubricants for machinery, and raw materials for a number of manufacturing industries — which is why refineries act as a <strong style="font-weight:600">"nodal industry"</strong> for synthetic textile, fertiliser and chemical industries.</p>
+        <p style="margin:0 0 20px">Most petroleum occurrences in India are associated with <strong style="font-weight:600">anticlines and fault traps</strong> in the rock formations of the <strong style="font-weight:600">Tertiary age</strong>. Oil is trapped in <strong style="font-weight:600">porous limestones or sandstones</strong>, held down by non-porous rock, with <strong style="font-weight:600">gas found above the oil</strong>.</p>
+        <p style="margin:0">Petroleum is found in the <strong style="font-weight:600">western offshore fields of Mumbai High</strong>, in <strong style="font-weight:600">Gujarat</strong> — where <strong style="font-weight:600">Ankleshwar</strong> is the most important field — and in <strong style="font-weight:600">Assam</strong>, the <strong style="font-weight:600">oldest oil-producing state</strong> of India, whose important fields are <strong style="font-weight:600">Digboi, Naharkatiya</strong> and <strong style="font-weight:600">Moran–Hugrijan</strong>.</p>
+      </div>
+      <div style="font-size:17.5px;line-height:1.75;color:oklch(0.27 0.012 55)">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 16px">Natural gas · p. 51</p>
+        <p style="margin:0 0 20px">Natural gas is an important clean energy resource found in association with or without petroleum. It is used both as a <strong style="font-weight:600">source of energy</strong> and as an <strong style="font-weight:600">industrial raw material</strong> in the petrochemical industry.</p>
+        <p style="margin:0 0 20px">Large reserves lie in the <strong style="font-weight:600">Krishna–Godavari basin</strong>; along the west coast, in the <strong style="font-weight:600">Gulf of Khambhat</strong> and off <strong style="font-weight:600">Mumbai High</strong>.</p>
+        <p style="margin:0 0 20px">The <strong style="font-weight:600">1,700 km Hazira–Vijaipur–Jagdishpur (HVJ)</strong> pipeline, built by GAIL, links Mumbai High and the Bassein gas fields with fertiliser, power and industrial complexes in western and northern India. The network is expected to soon exceed <strong style="font-weight:600">34,000 km</strong> as a <strong style="font-weight:600">national Gas Grid</strong>, linking every gas source and consuming market including the north-eastern states.</p>
+        <p style="margin:0">City gas distribution now supplies <strong style="font-weight:600">CNG</strong> as a transport fuel and <strong style="font-weight:600">PNG</strong> as a cooking fuel to households.</p>
+      </div>
+    </div>
+    <div style="margin-top:44px;border:1px solid oklch(0.52 0.15 45 / 0.55);padding:24px 28px">
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 10px">Board focus · p. 51</p>
+      <p style="margin:0;font-size:16.5px;line-height:1.7;color:oklch(0.26 0.012 55)">Petroleum occurs in <strong style="font-weight:600">anticlines and fault traps</strong> of Tertiary rocks; oil in porous limestone/sandstone under non-porous rock; <strong style="font-weight:600">gas above the oil</strong>. Three areas: <strong style="font-weight:600">Mumbai High · Gujarat (Ankleshwar) · Assam (Digboi, Naharkatiya, Moran–Hugrijan)</strong>. Gas grid heading past <strong style="font-weight:600">34,000 km</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="ch22" data-screen-label="22 Electricity" style="padding:0 32px 100px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;border-top:1px solid oklch(0.19 0.012 55 / 0.2);padding-top:52px">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">22</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Electricity</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5vw,60px);line-height:1;margin:0 0 20px;max-width:26ch;text-wrap:balance">An index of development.</h2>
+    <p style="max-width:36rem;margin:0 0 44px;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">Electricity has such a wide range of applications that its <strong style="font-weight:600">per capita consumption is considered an index of development</strong>. It is generated mainly in two ways.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Renewable</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:26px;margin:0 0 14px">Hydroelectricity</h3>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Generated by fast-flowing water — a <strong style="font-weight:600">renewable</strong> resource. India has a number of multi-purpose projects: <strong style="font-weight:600">Bhakra Nangal, Damodar Valley Corporation, Kopili Hydel Project</strong> and others producing hydroelectric power.</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Non-renewable</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:26px;margin:0 0 14px">Thermal power</h3>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Generated by burning <strong style="font-weight:600">coal, petroleum and natural gas</strong>. The fuels used are <strong style="font-weight:600">non-renewable fossil fuels</strong>. There are over 300 thermal power plants in India.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:120px 32px;text-align:center">
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(44px,7vw,84px);line-height:1;margin:0;color:oklch(0.78 0.13 62)">VI</p>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.3em;text-transform:uppercase;margin:22px 0 14px">Act Six · The Future</p>
+  <p style="font-family:'Bodoni Moda',serif;font-size:clamp(24px,3.4vw,38px);line-height:1.2;margin:0 auto;max-width:26ch;font-weight:400">Sun, wind, atom, tide — energy that does not run out.</p>
+</section>
+
+<section id="ch23" data-screen-label="23 Non-Conventional I" style="position:relative;min-height:72vh;display:flex;align-items:flex-end;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/solar.jpg" alt="Solar panel array" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.72;animation:kb 30s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:linear-gradient(to top, oklch(0.14 0.012 55) 6%, oklch(0.14 0.012 55 / 0.46) 58%, oklch(0.14 0.012 55 / 0.14))"></div>
+  <div style="position:relative;width:100%;max-width:1180px;margin:0 auto;padding:0 32px 70px;color:oklch(0.96 0.008 85)">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.78 0.13 62)">23</span>
+      <span style="height:1px;width:64px;background:oklch(0.78 0.13 62 / 0.6);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.75)">Non-Conventional Sources · Part One</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(36px,6vw,74px);line-height:0.98;margin:0;max-width:22ch;text-wrap:balance">The atom, the sun, the wind.</h2>
+  </div>
+</section>
+
+<section style="padding:96px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <p style="max-width:36rem;margin:0 0 46px;font-size:18px;line-height:1.75;color:oklch(0.26 0.012 55)">Growing consumption, rising prices and the pollution of fossil fuels have made <strong style="font-weight:600">renewable energy sources</strong> essential. Hover a card to read its detail.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+      <div onClick="{{ ncFlip0 }}" style="position:relative;height:280px;perspective:1200px;cursor:pointer" data-flip>
+        <div style="{{ ncStyle0 }}" style-hover="transform:rotateY(180deg)">
+          <div style="position:absolute;inset:0;backface-visibility:hidden;border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.90 0.016 82);padding:30px 28px;display:flex;flex-direction:column;justify-content:space-between">
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0">Nuclear · Atomic</p>
+            <div>
+              <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:30px;margin:0 0 8px">Uranium &amp; Thorium</h3>
+              <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:oklch(0.5 0.012 55)">Tap to reveal</p>
+            </div>
+          </div>
+          <div style="position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:30px 28px;display:flex;align-items:center">
+            <p style="margin:0;font-size:16px;line-height:1.7">Nuclear energy is obtained by <strong style="font-weight:600">altering the structure of atoms</strong>. Uranium and thorium — found in <strong style="font-weight:600">Jharkhand</strong> and the <strong style="font-weight:600">Aravalli ranges of Rajasthan</strong> — are used to generate atomic power. The <strong style="font-weight:600">monazite sands of Kerala</strong> are rich in thorium.</p>
+          </div>
+        </div>
+      </div>
+      <div onClick="{{ ncFlip1 }}" style="position:relative;height:280px;perspective:1200px;cursor:pointer" data-flip>
+        <div style="{{ ncStyle1 }}" style-hover="transform:rotateY(180deg)">
+          <div style="position:absolute;inset:0;backface-visibility:hidden;border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.90 0.016 82);padding:30px 28px;display:flex;flex-direction:column;justify-content:space-between">
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0">Solar</p>
+            <div>
+              <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:30px;margin:0 0 8px">Photovoltaic sunlight</h3>
+              <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:oklch(0.5 0.012 55)">Tap to reveal</p>
+            </div>
+          </div>
+          <div style="position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:30px 28px;display:flex;align-items:center">
+            <p style="margin:0;font-size:16px;line-height:1.7">India is a tropical country with enormous possibilities of tapping solar energy. <strong style="font-weight:600">Photovoltaic technology</strong> converts sunlight directly into electricity. Solar energy is expected to <strong style="font-weight:600">minimise the dependence of rural households on firewood and dung cakes</strong> — which in turn <strong style="font-weight:600">conserves fuel wood and manure</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div onClick="{{ ncFlip2 }}" style="position:relative;height:280px;perspective:1200px;cursor:pointer" data-flip>
+        <div style="{{ ncStyle2 }}" style-hover="transform:rotateY(180deg)">
+          <div style="position:absolute;inset:0;backface-visibility:hidden;border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.90 0.016 82);padding:30px 28px;display:flex;flex-direction:column;justify-content:space-between">
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0">Wind</p>
+            <div>
+              <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:30px;margin:0 0 8px">Nagarcoil to Madurai</h3>
+              <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.18em;text-transform:uppercase;color:oklch(0.5 0.012 55)">Tap to reveal</p>
+            </div>
+          </div>
+          <div style="position:absolute;inset:0;backface-visibility:hidden;transform:rotateY(180deg);border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:30px 28px;display:flex;align-items:center">
+            <p style="margin:0;font-size:16px;line-height:1.7">India has a great potential of wind power. The largest wind farm cluster extends from <strong style="font-weight:600">Nagarcoil to Madurai</strong> in Tamil Nadu. Andhra Pradesh, Karnataka, Gujarat, Kerala, Maharashtra and Lakshadweep have important wind farms. <strong style="font-weight:600">Nagarcoil and Jaisalmer</strong> are well known for effective use of wind energy.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ch24" data-screen-label="24 Non-Conventional II" style="padding:0 32px 100px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto;border-top:1px solid oklch(0.19 0.012 55 / 0.2);padding-top:52px">
+    <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.24em;color:oklch(0.52 0.15 45)">24</span>
+      <span style="height:1px;width:64px;background:oklch(0.52 0.15 45 / 0.5);display:block"></span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.42 0.012 55)">Non-Conventional · Part Two &amp; Conservation</span>
+    </div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5vw,60px);line-height:1;margin:0 0 44px;max-width:26ch;text-wrap:balance">Biogas, tides, and the heat of the earth.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px;background:oklch(0.19 0.012 55 / 0.2);border:1px solid oklch(0.19 0.012 55 / 0.2)">
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Biogas</p>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Shrubs, farm waste, animal and human waste are decomposed to produce biogas — which has a <strong style="font-weight:600">higher thermal efficiency</strong> than kerosene, dung cake and charcoal. Plants using cattle dung are known as <strong style="font-weight:600">Gobar gas plants</strong>. They give farmers <strong style="font-weight:600">twin benefits</strong>: energy, and improved manure. Biogas is the <strong style="font-weight:600">most efficient use of cattle dung</strong>.</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Tidal energy</p>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Floodgate dams are built across inlets. During high tide water flows into the inlet and gets trapped; when the gate is closed, the water retreats through a pipe carrying it to a turbine. Ideal locations: the <strong style="font-weight:600">Gulf of Khambhat</strong> and <strong style="font-weight:600">Gulf of Kuchchh</strong> in Gujarat, and the <strong style="font-weight:600">Gangetic delta in the Sundarban</strong> regions of West Bengal.</p>
+      </div>
+      <div style="background:oklch(0.95 0.012 85);padding:30px 28px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Geothermal energy</p>
+        <p style="margin:0;font-size:16px;line-height:1.7;color:oklch(0.32 0.012 55)">Heat and electricity produced from the <strong style="font-weight:600">heat of the earth's interior</strong>. Where the geothermal gradient is high, groundwater absorbs heat and turns to steam, which drives turbines. India has two experimental projects: the <strong style="font-weight:600">Parvati valley near Manikaran, Himachal Pradesh</strong>, and the <strong style="font-weight:600">Puga Valley, Ladakh</strong>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="position:relative;min-height:64vh;display:flex;align-items:center;overflow:hidden;background:oklch(0.16 0.012 55)">
+  <img loading="lazy" src="src/assets/wind.jpg" alt="Wind turbines on a ridge" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.5;animation:kb 34s ease-in-out infinite alternate">
+  <div style="position:absolute;inset:0;background:oklch(0.14 0.012 55 / 0.55)"></div>
+  <div style="position:relative;width:100%;max-width:900px;margin:0 auto;padding:80px 32px;text-align:center;color:oklch(0.96 0.008 85)">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.28em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 24px">Conservation of Energy · p. 54</p>
+    <blockquote style="margin:0 0 26px;font-family:'Bodoni Moda',serif;font-size:clamp(26px,4vw,48px);line-height:1.18;font-weight:400;text-wrap:balance">"Energy saved is energy produced."</blockquote>
+    <p style="margin:0;font-size:17.5px;line-height:1.72;color:oklch(0.96 0.008 85 / 0.85);max-width:44rem;margin-left:auto;margin-right:auto">There is an urgent need to develop a <strong style="font-weight:600">sustainable path of energy development</strong>: promoting energy conservation and increasing the use of renewable energy. Use public transport instead of individual vehicles, switch off electricity when not in use, use power-saving devices, and check power equipment regularly.</p>
+  </div>
+</section>
+
+<section id="questions" data-screen-label="Board Exam Practice Zone" style="padding:104px 32px 110px;background:oklch(0.90 0.016 82)">
+  <div data-reveal style="max-width:1080px;margin:0 auto">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 18px">Epilogue · Board Exam Practice</p>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,5.4vw,66px);line-height:1;margin:0 0 16px;max-width:22ch;text-wrap:balance">Board Exam Practice Zone</h2>
+    <p style="max-width:38rem;margin:0 0 44px;font-size:17.5px;line-height:1.72;color:oklch(0.34 0.012 55)">Everything a CBSE candidate needs the week before the exam — mark-scheme drills, answer scaffolds, quick revision cards and a night-before list. Answer aloud first, then open the card.</p>
+
+    <div style="overflow-x:auto;border-bottom:1px solid oklch(0.19 0.012 55 / 0.22);margin-bottom:40px">
+      <div style="display:flex;gap:2px;min-width:max-content">
+        <sc-for list="{{ zones }}" as="z" hint-placeholder-count="6">
+          <button onClick="{{ z.pick }}" style="{{ z.style }}">
+            <span style="display:block;font-family:'Bodoni Moda',serif;font-size:21px;line-height:1.1">{{ z.label }}</span>
+            <span style="display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;margin-top:6px;opacity:0.72">{{ z.sub }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ showMcq }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-bottom:64px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Exercise 1</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 30px">Multiple choice questions.</h3>
+        <div style="display:grid;gap:30px">
+          <sc-for list="{{ mcq }}" as="m" hint-placeholder-count="4">
+            <div style="border:1px solid oklch(0.19 0.012 55 / 0.2);background:oklch(0.95 0.012 85);padding:26px 26px 22px">
+              <p style="margin:0 0 18px;font-size:17.5px;line-height:1.6;color:oklch(0.24 0.012 55)"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.16em;color:oklch(0.52 0.15 45);margin-right:12px">{{ m.num }}</span>{{ m.q }}</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+                <sc-for list="{{ m.options }}" as="o" hint-placeholder-count="4">
+                  <button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.text }}</button>
+                </sc-for>
+              </div>
+              <p style="{{ m.whyStyle }}">{{ m.why }}</p>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="margin-bottom:8px">
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Activity</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:0 0 10px">The mineral crossword.</h3>
+        <p style="max-width:34rem;margin:0 0 30px;font-size:16.5px;line-height:1.7;color:oklch(0.36 0.012 55)">Letter counts are in brackets. Tap a clue to check your answer.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:44px">
+          <div>
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 6px;padding-bottom:8px;border-bottom:2px solid oklch(0.19 0.012 55)">Across</p>
+            <sc-for list="{{ cwAcross }}" as="c" hint-placeholder-count="7">
+              <button onClick="{{ c.reveal }}" style="{{ c.style }}">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:oklch(0.52 0.15 45);flex:none;width:16px">{{ c.n }}</span>
+                <span style="flex:1;font-size:16px;line-height:1.5">{{ c.clue }}</span>
+                <span style="{{ c.ansStyle }}">{{ c.shown }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div>
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 6px;padding-bottom:8px;border-bottom:2px solid oklch(0.19 0.012 55)">Down</p>
+            <sc-for list="{{ cwDown }}" as="c" hint-placeholder-count="5">
+              <button onClick="{{ c.reveal }}" style="{{ c.style }}">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:oklch(0.52 0.15 45);flex:none;width:16px">{{ c.n }}</span>
+                <span style="flex:1;font-size:16px;line-height:1.5">{{ c.clue }}</span>
+                <span style="{{ c.ansStyle }}">{{ c.shown }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">{{ zoneEyebrow }}</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 32px">{{ zoneTitle }}</h3>
+        <div style="border-top:1px solid oklch(0.19 0.012 55 / 0.22)">
+          <sc-for list="{{ items }}" as="q" hint-placeholder-count="5">
+            <div style="border-bottom:1px solid oklch(0.19 0.012 55 / 0.22)">
+              <button onClick="{{ q.toggle }}" style="width:100%;display:flex;gap:18px;align-items:baseline;text-align:left;background:transparent;border:none;padding:22px 4px;cursor:pointer;font-family:Spectral,Georgia,serif;color:oklch(0.2 0.012 55)" style-hover="color:oklch(0.52 0.15 45)">
+                <span style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.16em;color:oklch(0.52 0.15 45);flex:none;padding-top:5px;width:38px">{{ q.marks }}</span>
+                <span style="flex:1;font-size:18px;line-height:1.55">{{ q.q }}</span>
+                <span style="font-family:'JetBrains Mono',monospace;font-size:16px;color:oklch(0.52 0.15 45);flex:none">{{ q.glyph }}</span>
+              </button>
+              <div style="{{ q.bodyStyle }}">
+                <div style="padding:0 4px 24px 56px;max-width:56rem">
+                  <sc-for list="{{ q.a }}" as="line" hint-placeholder-count="2">
+                    <p style="margin:0 0 12px;font-size:16.5px;line-height:1.75;color:oklch(0.3 0.012 55)">{{ line }}</p>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showCards }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Quick revision</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 32px">Tap through the facts.</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+          <sc-for list="{{ cards }}" as="c" hint-placeholder-count="8">
+            <button onClick="{{ c.flip }}" style="{{ c.style }}">
+              <span style="{{ c.frontStyle }}">
+                <span style="display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45)">Tap to reveal</span>
+                <span style="display:block;font-family:'Bodoni Moda',serif;font-size:25px;line-height:1.15;margin-top:auto">{{ c.t }}</span>
+              </span>
+              <span style="{{ c.backStyle }}">
+                <span style="display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45)">{{ c.t }}</span>
+                <span style="display:block;font-size:15px;line-height:1.65;color:oklch(0.3 0.012 55);margin-top:12px">{{ c.d }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showLast }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Night before</p>
+        <h3 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:0 0 34px">The last-minute revision list.</h3>
+        <div style="display:grid;gap:30px;max-width:60rem">
+          <div style="border-left:2px solid oklch(0.52 0.15 45);padding-left:22px">
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Definitions to memorise verbatim</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><strong style="font-weight:600">Mineral</strong> — a homogeneous, naturally occurring substance with a definable internal structure.</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><strong style="font-weight:600">Ore</strong> — an accumulation of any mineral mixed with other elements, in sufficient concentration to make extraction commercially viable.</p>
+            <p style="margin:0;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><strong style="font-weight:600">Placer deposit</strong> — alluvial deposits in valley sands and hill bases containing minerals not corroded by water.</p>
+          </div>
+          <div style="border-left:2px solid oklch(0.52 0.15 45);padding-left:22px">
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Numbers that show up in every paper</p>
+            <p style="margin:0;font-size:16.5px;line-height:1.78;color:oklch(0.28 0.012 55)">Over <strong style="font-weight:600">2,000</strong> minerals identified · workable deposits ≈ <strong style="font-weight:600">1%</strong> of the earth's crust · magnetite up to <strong style="font-weight:600">70%</strong> iron · hematite <strong style="font-weight:600">50–60%</strong> · manganese <strong style="font-weight:600">10 kg per tonne of steel</strong> · MP <strong style="font-weight:600">33%</strong> manganese · Odisha <strong style="font-weight:600">65%</strong> bauxite · Rajasthan <strong style="font-weight:600">22%</strong> limestone · top four iron states <strong style="font-weight:600">97%</strong> · rural energy over <strong style="font-weight:600">70%</strong> firewood and dung · HVJ pipeline <strong style="font-weight:600">1,700 km</strong> · gas grid past <strong style="font-weight:600">34,000 km</strong> · <strong style="font-weight:600">6</strong> nuclear power stations.</p>
+          </div>
+          <div style="border-left:2px solid oklch(0.52 0.15 45);padding-left:22px">
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Place names to lock in</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><em>Iron</em> — Badampahar · Gua · Noamundi · Bailadila · Kudremukh · Marmagao.</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><em>Coal</em> — Jharia · Raniganj · Bokaro · Neyveli · Meghalaya · Godavari.</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><em>Oil &amp; gas</em> — Mumbai High · Ankleshwar · Digboi · Cambay · Krishna–Godavari.</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><em>Metals</em> — Balaghat · Khetri · Singhbhum · Panchpatmali · Amarkantak.</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><em>Mica</em> — Koderma · Nellore · Ajmer.</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><em>Renewables</em> — Nagarcoil · Jaisalmer · Manikaran · Puga · Khambhat · Kuchchh · Sundarban · monazite sands of Kerala.</p>
+            <p style="margin:0;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><em>Six nuclear stations</em> — Tarapur (Maharashtra) · Rawat Bhata (Rajasthan) · Kakrapara (Gujarat) · Narora (Uttar Pradesh) · Kaiga (Karnataka) · Kalpakkam (Tamil Nadu).</p>
+          </div>
+          <div style="border-left:2px solid oklch(0.52 0.15 45);padding-left:22px">
+            <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.24em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 12px">Facts examiners love</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)">Rat-hole mining in Meghalaya — declared illegal by the National Green Tribunal.</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)">Jharia — underground coal fires; the township is being relocated in phases.</p>
+            <p style="margin:0 0 8px;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)">Biogas has a higher thermal efficiency than kerosene, dung cake and charcoal.</p>
+            <p style="margin:0;font-size:16.5px;line-height:1.72;color:oklch(0.28 0.012 55)"><strong style="font-weight:600">"Energy saved is energy produced."</strong></p>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:52px">
+      <a href="#quiz" style="border:1px solid oklch(0.52 0.15 45);background:oklch(0.52 0.15 45);color:oklch(0.96 0.01 85);padding:14px 24px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase" style-hover="background:transparent;color:oklch(0.45 0.13 45)">Take the self-test →</a>
+      <a href="#atlas" style="border:1px solid oklch(0.19 0.012 55 / 0.3);color:oklch(0.26 0.012 55);padding:14px 24px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase" style-hover="border-color:oklch(0.52 0.15 45);color:oklch(0.45 0.13 45)">Board map practice →</a>
+      <a href="#glossary" style="border:1px solid oklch(0.19 0.012 55 / 0.3);color:oklch(0.26 0.012 55);padding:14px 24px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.24em;text-transform:uppercase" style-hover="border-color:oklch(0.52 0.15 45);color:oklch(0.45 0.13 45)">Key terms →</a>
+    </div>
+  </div>
+</section>
+
+<section id="quiz" data-screen-label="Quiz" style="padding:104px 32px;background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85)">
+  <div data-reveal style="max-width:900px;margin:0 auto">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 18px">Epilogue · Self-test</p>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(32px,5vw,60px);line-height:1;margin:0 0 16px;max-width:22ch;text-wrap:balance">Ten questions. No looking back.</h2>
+    <p style="margin:0 0 14px;font-size:17.5px;line-height:1.7;color:oklch(0.96 0.008 85 / 0.8)">Pick an answer to see whether it holds.</p>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 40px">Score {{ score }} / 10 · {{ verdict }}</p>
+    <div style="display:grid;gap:34px">
+      <sc-for list="{{ quiz }}" as="item" hint-placeholder-count="3">
+        <div style="border:1px solid oklch(0.96 0.008 85 / 0.16);padding:26px 26px 22px">
+          <p style="margin:0 0 18px;font-size:18px;line-height:1.55"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.16em;color:oklch(0.78 0.13 62);margin-right:12px">{{ item.num }}</span>{{ item.q }}</p>
+          <div style="display:grid;gap:8px">
+            <sc-for list="{{ item.options }}" as="opt" hint-placeholder-count="4">
+              <button onClick="{{ opt.pick }}" style="{{ opt.style }}">{{ opt.text }}</button>
+            </sc-for>
+          </div>
+          <p style="{{ item.explainStyle }}">{{ item.explain }}</p>
+        </div>
+      </sc-for>
+    </div>
+    <button onClick="{{ resetQuiz }}" style="margin-top:36px;border:1px solid oklch(0.78 0.13 62);background:transparent;color:oklch(0.85 0.13 62);padding:14px 26px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.26em;text-transform:uppercase;cursor:pointer" style-hover="background:oklch(0.78 0.13 62);color:oklch(0.16 0.012 55)">Reset the test</button>
+  </div>
+</section>
+
+<section id="dig" data-screen-label="Dig a Little Deeper" style="padding:100px 32px;background:oklch(0.90 0.016 82)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 18px">Epilogue · Take it further</p>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(30px,4.8vw,58px);line-height:1;margin:0 0 16px;max-width:22ch;text-wrap:balance">Dig a little deeper.</h2>
+    <p style="max-width:36rem;margin:0 0 46px;font-size:17.5px;line-height:1.72;color:oklch(0.34 0.012 55)">The seven investigations the textbook leaves open. Good for a project, an assignment, or the question you ask the class at the end of your talk.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px">
+      <sc-for list="{{ dig }}" as="d" hint-placeholder-count="7">
+        <div style="background:oklch(0.95 0.012 85);box-shadow:0 0 0 1px oklch(0.19 0.012 55 / 0.18);padding:26px 26px">
+          <p style="margin:0 0 12px;font-family:'Bodoni Moda',serif;font-size:23px;line-height:1.15">{{ d.t }}</p>
+          <p style="margin:0;font-size:15.5px;line-height:1.68;color:oklch(0.34 0.012 55)">{{ d.d }}</p>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="glossary" data-screen-label="Glossary" style="padding:100px 32px;background:oklch(0.95 0.012 85)">
+  <div data-reveal style="max-width:1180px;margin:0 auto">
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:oklch(0.52 0.15 45);margin:0 0 18px">Epilogue · Key terms</p>
+    <h2 style="font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(30px,4.6vw,54px);line-height:1;margin:0 0 46px;max-width:22ch;text-wrap:balance">The words that carry the marks.</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px">
+      <sc-for list="{{ glossary }}" as="g" hint-placeholder-count="12">
+        <div style="background:oklch(0.95 0.012 85);box-shadow:0 0 0 1px oklch(0.19 0.012 55 / 0.18);padding:22px 24px">
+          <p style="margin:0 0 8px;font-family:'Bodoni Moda',serif;font-size:21px">{{ g.t }}</p>
+          <p style="margin:0;font-size:15px;line-height:1.65;color:oklch(0.36 0.012 55)">{{ g.d }}</p>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<footer style="background:oklch(0.16 0.012 55);color:oklch(0.96 0.008 85);padding:80px 32px 40px">
+  <div style="max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:44px">
+    <div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 16px">Source</p>
+      <p style="font-family:'Bodoni Moda',serif;font-size:22px;line-height:1.3;margin:0">NCERT Class 10 · Contemporary India II</p>
+      <p style="margin:10px 0 0;font-size:15px;color:oklch(0.96 0.008 85 / 0.65)">Chapter 5 — Minerals and Energy Resources.</p>
+    </div>
+    <div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 16px">Jump to</p>
+      <div style="display:grid;gap:8px;font-size:15px">
+        <a href="#ch01" style="color:oklch(0.96 0.008 85 / 0.75)" style-hover="color:oklch(0.85 0.13 62)">The expedition begins</a>
+        <a href="#atlas" style="color:oklch(0.96 0.008 85 / 0.75)" style-hover="color:oklch(0.85 0.13 62)">Field atlas</a>
+        <a href="#questions" style="color:oklch(0.96 0.008 85 / 0.75)" style-hover="color:oklch(0.85 0.13 62)">Board exam practice zone</a>
+        <a href="#quiz" style="color:oklch(0.96 0.008 85 / 0.75)" style-hover="color:oklch(0.85 0.13 62)">Self-test</a>
+        <a href="#dig" style="color:oklch(0.96 0.008 85 / 0.75)" style-hover="color:oklch(0.85 0.13 62)">Dig a little deeper</a>
+        <a href="#glossary" style="color:oklch(0.96 0.008 85 / 0.75)" style-hover="color:oklch(0.85 0.13 62)">Key terms</a>
+      </div>
+    </div>
+    <div>
+      <p style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.26em;text-transform:uppercase;color:oklch(0.78 0.13 62);margin:0 0 16px">Purpose</p>
+      <p style="margin:0;font-size:15px;line-height:1.7;color:oklch(0.96 0.008 85 / 0.7)">Built for a flip-class presentation and for board revision. Every fact is preserved from the NCERT textbook so students learn exactly what CBSE examines.</p>
+    </div>
+  </div>
+  <div style="max-width:1180px;margin:56px auto 0;padding-top:22px;border-top:1px solid oklch(0.96 0.008 85 / 0.14);display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:space-between;align-items:baseline">
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.5)">Beneath India · An expedition through Chapter Five</p>
+    <a href="credits.html" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.85 0.13 62)" style-hover="color:oklch(0.94 0.09 62)">Credits &amp; Acknowledgements →</a>
+    <p style="margin:0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:oklch(0.96 0.008 85 / 0.5)">Content © NCERT · Map geometry © Natural Earth</p>
+  </div>
+  <p style="max-width:1180px;margin:18px auto 0;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;line-height:1.9;color:oklch(0.96 0.008 85 / 0.38)">© 2026–27 Grade 10A • Global City International School (CBSE)</p>
+</footer>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const CHAPTERS = [
+  ["01","Introduction to Minerals","#ch01"],["02","Study of Minerals","#ch02"],["03","Classification","#ch03"],
+  ["04","Mode of Occurrence I","#ch04"],["05","Mode of Occurrence II","#ch05"],["06","Distribution in India","#ch06"],
+  ["07","The Field Atlas","#atlas"],["08","Ferrous & Iron Ore","#ch08"],["09","Iron Ore Belts","#ch09"],
+  ["10","Manganese","#ch10"],["11","Non-Ferrous Minerals","#ch11"],["12","Copper","#ch12"],["13","Bauxite","#ch13"],
+  ["14","Mica","#ch14"],["15","Limestone","#ch15"],["16","Hazards of Mining","#ch16"],["17","Case File: Jharia","#ch17"],
+  ["18","Conservation of Minerals","#ch18"],["19","Energy Resources","#ch19"],["20","Coal","#ch20"],
+  ["21","Petroleum & Natural Gas","#ch21"],["22","Electricity","#ch22"],["23","Non-Conventional I","#ch23"],
+  ["24","Non-Conventional II","#ch24"],["BP","Board Exam Practice Zone","#questions"],["QZ","Self-test","#quiz"],
+  ["DD","Dig a Little Deeper","#dig"],["KT","Key Terms","#glossary"]
+];
+
+const STOPS = [
+  ["#ch01", "Why minerals matter", "Open with Haban's question — buses, trains, toothpaste. Hook, 45 seconds."],
+  ["#ch03", "The three branches", "Metallic, non-metallic, energy. Point at the three columns; do not read them out."],
+  ["#ch04", "How the earth hides them", "Flip the two tabs live — veins and lodes, then beds and layers."],
+  ["#atlas", "The atlas", "Filter to iron, then coal. Say: notice everything clusters in the peninsula."],
+  ["#ch09", "Four iron belts", "Bailadila → Vishakhapatnam, Kudremukh → Mangaluru by pipeline. Ports are the marks."],
+  ["#ch16", "The cost", "Slow down. Jharia burns and the town is being moved. Let the image sit."],
+  ["#ch20", "Coal, four grades", "Drag the slider peat → anthracite while you talk."],
+  ["#ch23", "The future", "Flip one card — wind or solar — then close on 'energy saved is energy produced'."]
+];
+
+const COAL = [
+  ["Peat","Low carbon · high moisture · low heating capacity","Decaying plants in swamps produce peat. It has a low carbon content and low heating capacity, with a high moisture content."],
+  ["Lignite","Low-grade brown coal · soft · high moisture","Lignite is a low-grade brown coal, soft with high moisture content. The principal lignite reserves are in Neyveli in Tamil Nadu, used for the generation of electricity."],
+  ["Bituminous","Most popular for commercial use · metallurgical coal","Coal buried deep and subjected to increased temperatures becomes bituminous — the most popular coal in commercial use. Coal of high grade bituminous quality, especially valuable for smelting iron in blast furnaces, is called metallurgical coal."],
+  ["Anthracite","Highest quality hard coal","Anthracite is the highest quality hard coal, formed under the greatest compression, depth and time of burial."]
+];
+
+const ZONES = [
+  ["one", "1 Mark", "Definitions · one-liners"],
+  ["three", "3 Marks", "Short answers"],
+  ["five", "5 Marks", "Long / distinguish"],
+  ["faq", "FAQs", "Frequently asked concepts"],
+  ["cards", "Revision Cards", "Flip through the facts"],
+  ["ncert", "NCERT Exercises", "Straight from the book"],
+  ["last", "Last-Minute", "Night-before notes"]
+];
+
+const MCQ = [
+  ["Which one of the following minerals is formed by decomposition of rocks, leaving a residual mass of weathered material?",
+   ["coal", "bauxite", "gold", "zinc"], 1,
+   "Bauxite is a residual deposit — soluble constituents are removed from aluminium-silicate-rich rocks, leaving a weathered mass."],
+  ["Koderma, in Jharkhand, is the leading producer of which one of the following minerals?",
+   ["bauxite", "mica", "iron ore", "copper"], 1,
+   "The Koderma–Gaya–Hazaribagh belt on the northern edge of the Chota Nagpur plateau is India's leading mica producer."],
+  ["Minerals are deposited and accumulated in the stratas of which of the following rocks?",
+   ["sedimentary rocks", "metamorphic rocks", "igneous rocks", "none of the above"], 0,
+   "In sedimentary rocks minerals occur in beds or layers formed by deposition, accumulation and concentration in horizontal strata."],
+  ["Which one of the following minerals is contained in the Monazite sand?",
+   ["oil", "uranium", "thorium", "coal"], 2,
+   "The monazite sands of Kerala are rich in thorium."]
+];
+
+const CROSSWORD = {
+  down: [
+    ["1", "Found in placer deposit (4)", "GOLD"],
+    ["2", "Iron ore mined in Bailadila (8)", "HEMATITE"],
+    ["3", "Indispensable for electrical industry (4)", "MICA"],
+    ["4", "Geological Age of coal found in north east India (8)", "TERTIARY"],
+    ["5", "Formed in veins and lodes (3)", "TIN"]
+  ],
+  across: [
+    ["1", "A ferrous mineral (9)", "MANGANESE"],
+    ["2", "Raw material for cement industry (9)", "LIMESTONE"],
+    ["3", "Finest iron ore with magnetic properties (9)", "MAGNETITE"],
+    ["4", "Highest quality hard coal (10)", "ANTHRACITE"],
+    ["5", "Aluminium is obtained from this ore (7)", "BAUXITE"],
+    ["6", "Khetri mines are famous for this mineral (6)", "COPPER"],
+    ["7", "Formed due to evaporation (6)", "POTASH"]
+  ]
+};
+
+const DIG = [
+  ["Light bulb", "Dig a little deeper and find out how many minerals are used to make a light bulb. Where are they found?"],
+  ["Nutritional facts", "Collect the “Nutritional Facts” printed on food labels — minerals are only 0.3% of our intake, yet without them the other 99.7% cannot be used."],
+  ["Mine types", "What is the difference between an open-pit mine, a quarry and an underground mine with shafts?"],
+  ["Superimpose the maps", "Overlay the distribution of iron ore, manganese, coal and the iron-and-steel industry. Do you see a relationship?"],
+  ["Chota Nagpur", "Study the maps to explain why Chota Nagpur is a storehouse of minerals."],
+  ["Bauxite mines", "Locate the mines of bauxite on the physical map of India."],
+  ["Substitutes", "List items where substitutes are used instead of minerals. Where are those substitutes obtained from?"]
+];
+
+
+const ZONE_HEAD = {
+  one: ["One-mark questions", "Definitions and one-liners."],
+  three: ["Three-mark questions", "Structured short answers."],
+  five: ["Five-mark questions", "Long and distinguish-between."],
+  faq: ["Frequently asked", "High-frequency board concepts."],
+  ncert: ["NCERT Exercises", "The book's own questions, answered."]
+};
+
+const BANK = {
+  one: [
+    ["Define a mineral.", ["A homogeneous, naturally occurring substance with a definable internal structure."]],
+    ["Name the hardest and the softest mineral.", ["Hardest — diamond. Softest — talc."]],
+    ["What is an ore?", ["An accumulation of any mineral mixed with other elements, present in a concentration sufficient to make extraction commercially viable."]],
+    ["Which is the finest iron ore?", ["Magnetite — up to 70 percent iron content, with excellent magnetic quality."]],
+    ["Name the largest wind-power cluster in India.", ["The Nagarcoil to Madurai cluster in Tamil Nadu."]],
+    ["Where are the monazite sands rich in thorium found?", ["In Kerala."]],
+    ["Name the leading mica-producing belt.", ["The Koderma–Gaya–Hazaribagh belt of Jharkhand."]],
+    ["Which is the oldest oil-producing state of India?", ["Assam — Digboi, Naharkatiya and Moran–Hugrijan."]],
+    ["Name India's principal lignite reserves.", ["Neyveli in Tamil Nadu, used for the generation of electricity."]],
+    ["What is a placer deposit? Give one example.", ["Alluvial deposits in valley floors and at the base of hills, containing minerals not corroded by water. Example — gold."]],
+    ["Give the full form of the HVJ pipeline.", ["Hazira–Vijaipur–Jagdishpur — 1,700 km, built by GAIL."]],
+    ["Which state is the leading producer of manganese?", ["Madhya Pradesh, with about 33 percent of output."]],
+    ["Which mineral is essential for smelting iron ore in a blast furnace?", ["Limestone."]],
+    ["Name the two geological ages in which Indian coal occurs.", ["Gondwana (a little over 200 million years) and Tertiary (about 55 million years)."]]
+  ],
+  three: [
+    ["Explain any three modes of occurrence of minerals.", [
+      "(i) Veins and lodes: in the cracks, crevices, faults or joints of igneous and metamorphic rocks — tin, copper, zinc and lead.",
+      "(ii) Beds and layers: in the horizontal strata of sedimentary rocks — coal, iron ore, gypsum and potash.",
+      "(iii) Residual mass: left by the decomposition of surface rocks when soluble constituents are removed — bauxite."]],
+    ["Why do we need to conserve mineral resources? Suggest any three ways.", [
+      "Workable deposits are only about 1 percent of the earth's crust, their formation takes millions of years, and they are finite and non-renewable.",
+      "Ways: (i) planned and sustainable use, (ii) improved technologies to use low-grade ores at low cost, (iii) recycling of metals and the use of scrap and substitutes."]],
+    ["Describe three hazards of mining.", [
+      "(i) Pulmonary diseases from the dust and noxious fumes inhaled by miners.",
+      "(ii) The constant threat of collapsing roofs, inundation and fires in coalmines.",
+      "(iii) Water contamination and land degradation from mining waste and slurry."]],
+
+    ["Distinguish between conventional and non-conventional sources of energy.", [
+      "Conventional: firewood, cattle-dung cake, coal, petroleum, natural gas and electricity (hydel and thermal).",
+      "Non-conventional: solar, wind, tidal, geothermal, biogas and atomic energy.",
+      "Over 70 percent of rural household energy is still met by firewood and dung cake."]],
+    ["Why is petroleum called the 'nodal industry'?", [
+      "Because a large number of manufacturing industries — synthetic textiles, fertilisers and chemicals — depend on petroleum by-products. Refineries therefore sit at the node of industrial development."]],
+    ["Explain three uses of manganese.", [
+      "(i) Manufacturing steel — about 10 kg per tonne.",
+      "(ii) Making ferro-manganese alloy.",
+      "(iii) Manufacturing bleaching powder, insecticides and paints."]],
+    ["What are the advantages of solar energy in India?", [
+      "India is a tropical country with sunshine almost all year. Solar cookers use mirror-like plates to trap the sun's rays and are pollution-free; the fuel is unlimited.",
+      "It is especially useful in rural and remote areas and minimises dependence on firewood and dung cakes, conserving them for manure."]],
+    ["Why is bauxite classed as a residual deposit?", [
+      "Bauxite forms when rocks rich in aluminium silicates decompose and their soluble constituents are removed, leaving behind a residual mass of weathered material."]],
+    ["What are CNG and PNG?", [
+      "Natural gas supplied through city gas distribution networks is used as CNG — compressed natural gas, a transport fuel — and as PNG — piped natural gas, a household cooking fuel."]],
+    ["Name the six nuclear power stations of India.", [
+      "Tarapur (Maharashtra), Rawat Bhata (Rajasthan), Kakrapara (Gujarat), Narora (Uttar Pradesh), Kaiga (Karnataka) and Kalpakkam (Tamil Nadu)."]]
+  ],
+  five: [
+    ["Describe the major iron-ore belts of India.", [
+      "(1) Odisha–Jharkhand belt: high-grade hematite at Badampahar (Mayurbhanj and Kendujhar) and, in Singhbhum, at Gua and Noamundi.",
+      "(2) Durg–Bastar–Chandrapur belt in Chhattisgarh and Maharashtra: the Bailadila range has 14 super-high-grade hematite deposits, exported to Japan and South Korea via Vishakhapatnam port.",
+      "(3) Ballari–Chitradurga–Chikkamagaluru–Tumakuru belt in Karnataka: Kudremukh is a 100 percent export unit and the ore travels as slurry through a pipeline to a port near Mangaluru.",
+      "(4) Maharashtra–Goa belt including Ratnagiri: ore of lower grade but efficiently exploited, exported through Marmagao port."]],
+    ["Describe the distribution of coal in India.", [
+      "Gondwana coal, a little over 200 million years old, includes most of the metallurgical coal: the Damodar valley of West Bengal and Jharkhand — Jharia, Raniganj and Bokaro — along with the Godavari, Mahanadi, Son and Wardha valleys.",
+      "Tertiary coal, about 55 million years old, occurs in Meghalaya, Assam, Arunachal Pradesh and Nagaland.",
+      "Neyveli in Tamil Nadu holds the principal lignite reserves, used for electricity.",
+      "Coal is bulky and loses weight on burning, so heavy industries and thermal plants are located near the coalfields."]],
+    ["Explain the non-conventional sources of energy in India.", [
+      "Solar: a tropical location allows solar cookers and photovoltaic technology, which converts sunlight directly into electricity.",
+      "Wind: the largest cluster runs from Nagarcoil to Madurai; Jaisalmer is also well known.",
+      "Biogas: 'Gobar gas plants' have higher thermal efficiency than kerosene, dung cake and charcoal, and give improved manure.",
+      "Tidal: Gulf of Khambhat, Gulf of Kuchchh and the Sundarban delta.",
+      "Geothermal: the Parvati valley near Manikaran (Himachal Pradesh) and Puga Valley (Ladakh).",
+      "Nuclear: uranium and thorium from Jharkhand, the Aravallis and the monazite sands of Kerala."]],
+    ["What steps can be taken to conserve energy resources?", [
+      "A sustainable path of energy development needs the promotion of energy conservation together with an increased use of renewable sources.",
+      "As citizens: use public transport instead of individual vehicles, switch off electricity when not in use, use power-saving devices, and check power equipment regularly.",
+      "'Energy saved is energy produced.'"]],
+    ["Distinguish between metallic and non-metallic minerals with examples.", [
+      "Metallic minerals contain metals and are sub-divided into ferrous (iron ore, manganese, nickel, cobalt), non-ferrous (copper, bauxite, lead, zinc) and precious (gold, silver, platinum).",
+      "Non-metallic minerals do not contain metals — mica, salt, potash, sulphur, granite, limestone, marble and sandstone."]],
+    ["Explain the occurrence and distribution of petroleum in India.", [
+      "Most petroleum occurrences are associated with anticlines and fault traps in rock formations of the Tertiary age.",
+      "Oil is trapped in porous limestone or sandstone, held down by a layer of non-porous rock, with gas found above the oil.",
+      "The three producing areas are the western offshore fields of Mumbai High, Gujarat and Assam.",
+      "Ankleshwar is the most important Gujarat field; Assam, the oldest producing state, has Digboi, Naharkatiya and Moran–Hugrijan."]]
+  ],
+  ncert: [
+    ["2 (i)(a) Distinguish between ferrous and non-ferrous minerals. [30 words]", [
+      "Ferrous minerals contain iron — iron ore, manganese, nickel and cobalt — and account for about three-fourths of the value of metallic mineral production. Non-ferrous minerals contain no iron — copper, bauxite, lead, zinc and gold."]],
+    ["2 (i)(b) Distinguish between conventional and non-conventional sources of energy. [30 words]", [
+      "Conventional sources are firewood, cattle-dung cake, coal, petroleum, natural gas and electricity. Non-conventional sources are solar, wind, tidal, geothermal, biogas and atomic energy — renewable and less polluting."]],
+    ["2 (ii) What is a mineral? [30 words]", [
+      "A mineral is a homogeneous, naturally occurring substance with a definable internal structure. Minerals are found embedded in the rocks of the earth's crust, ranging from the hardest — diamond — to the softest — talc."]],
+    ["2 (iii) How are minerals formed in igneous and metamorphic rocks? [30 words]", [
+      "Minerals in molten or gaseous form are forced upward through cavities, then cool and solidify in the cracks, crevices, faults or joints of the rocks. Smaller occurrences are called veins, larger ones lodes."]],
+    ["2 (iv) Why do we need to conserve mineral resources? [30 words]", [
+      "Workable deposits are only about one percent of the earth's crust; minerals take millions of years to form, are finite and non-renewable, and rates of replenishment are infinitely small compared with rates of consumption."]],
+    ["3 (i) Describe the distribution of coal in India. [120 words]", [
+      "Coal in India occurs in rock series of two main geological ages — Gondwana and Tertiary.",
+      "Gondwana coal, a little over 200 million years old, includes the bulk of the metallurgical coal. Its major resources lie in the Damodar valley of West Bengal and Jharkhand, where Jharia, Raniganj and Bokaro are the important coalfields. Coal also occurs in the Godavari, Mahanadi, Son and Wardha valleys.",
+      "Tertiary deposits, about 55 million years old, occur in the north-eastern states of Meghalaya, Assam, Arunachal Pradesh and Nagaland.",
+      "Lignite, a low-grade brown coal, is found at Neyveli in Tamil Nadu and is used for generating electricity.",
+      "Because coal is bulky and loses weight on burning, heavy industries and thermal power stations are located on or near the coalfields."]],
+    ["3 (ii) Why do you think that solar energy has a bright future in India? [120 words]", [
+      "India is a tropical country and receives abundant sunshine for the greater part of the year, giving enormous scope for tapping solar energy.",
+      "Photovoltaic technology converts sunlight directly into electricity, and solar energy is becoming popular in rural and remote areas where extending the grid is difficult.",
+      "It is clean and pollution-free, and the fuel — sunlight — is unlimited and free once the plant is installed.",
+      "Most importantly, solar energy is expected to minimise the dependence of rural households on firewood and dung cakes. Over 70 percent of rural energy needs are met that way at present, so a shift to solar conserves fuel wood and allows dung to be returned to the fields as manure.",
+      "This makes solar energy central to a sustainable path of energy development for India."]]
+  ],
+  faq: [
+    ["Why is mica indispensable in the electrical industry?", ["Because of its excellent dielectric strength, low power-loss factor, insulating properties and resistance to high voltage."]],
+    ["Why is Jharia in the news?", ["Uncontrollable underground coal fires have burned for years, and the entire township is being relocated in phases."]],
+    ["Why is limestone important?", ["It is the basic raw material for the cement industry and is essential for smelting iron ore in the blast furnace."]],
+    ["Why does India import petroleum?", ["Domestic reserves and production do not meet demand, while petroleum by-products feed a large number of manufacturing industries."]],
+    ["Why are minerals unevenly distributed in India?", ["Because of differences in the geological structure, processes and time involved in the formation of minerals in different regions."]],
+    ["Why is aluminium an important metal?", ["It combines the strength of metals like iron with extreme lightness, good conductivity and great malleability."]],
+    ["Why is rat-hole mining illegal?", ["Family-dug narrow tunnels in Meghalaya are unsafe and environmentally damaging; the National Green Tribunal declared the activity illegal and recommended it be stopped forthwith."]]
+  ]
+};
+
+const CARDS = [
+  ["Mineral", "A homogeneous, naturally occurring substance with a definable internal structure."],
+  ["Ore", "An accumulation of any mineral mixed with other elements — concentrated enough to be commercially viable."],
+  ["Magnetite", "Finest iron ore · up to 70% iron · excellent magnetic quality."],
+  ["Hematite", "Most industrially used iron ore · 50–60% iron."],
+  ["Bauxite", "Aluminium ore · residual deposit · Odisha ≈ 65% of output · Panchpatmali is key."],
+  ["Manganese", "Steel and ferro-manganese · 10 kg per tonne of steel · MP leads with 33%."],
+  ["Mica", "Splits into a thousand sheets in a few centimetres · Koderma belt leads."],
+  ["Limestone", "Cement raw material and blast-furnace flux · Rajasthan leads with 22%."],
+  ["Peat → Anthracite", "Peat · lignite (Neyveli) · bituminous (most commercial) · anthracite (highest quality)."],
+  ["Petroleum", "Nodal industry · anticlines and fault traps · Mumbai High, Gujarat, Assam."],
+  ["Natural gas", "Mumbai High · Gulf of Khambhat · Krishna–Godavari · HVJ 1,700 km · grid past 34,000 km · CNG and PNG."],
+  ["Six nuclear stations", "Tarapur (MH) · Rawat Bhata (RJ) · Kakrapara (GJ) · Narora (UP) · Kaiga (KA) · Kalpakkam (TN)."],
+  ["Nuclear fuels", "Uranium and thorium · Jharkhand and the Aravallis · monazite sands of Kerala."],
+  ["Wind", "Nagarcoil–Madurai is the largest cluster · Jaisalmer."],
+  ["Tidal", "Gulf of Khambhat · Gulf of Kuchchh · Sundarban delta."],
+  ["Geothermal", "Manikaran in the Parvati valley (HP) · Puga Valley (Ladakh)."],
+  ["Biogas", "Higher thermal efficiency than kerosene, dung cake and charcoal · Gobar gas plants."]
+];
+
+
+const QUIZ = [
+  ["Which mineral is the finest iron ore, with up to 70 percent iron?",["Hematite","Magnetite","Limonite","Siderite"],1,"Magnetite is the finest iron ore, with excellent magnetic qualities valuable to the electrical industry."],
+  ["Bailadila's 14 super-high-grade deposits are exported through which port?",["Marmagao","Mangaluru","Vishakhapatnam","Paradip"],2,"Bailadila ore in the Durg–Bastar–Chandrapur belt goes to Japan and South Korea via Vishakhapatnam port."],
+  ["How much manganese is needed to manufacture one tonne of steel?",["1 kg","10 kg","100 kg","1,000 kg"],1,"Nearly 10 kg of manganese is required per tonne of steel; it is also used in bleaching powder, insecticides and paints."],
+  ["Bauxite is formed by which mode of occurrence?",["Veins and lodes","Placer deposits","Residual mass from decomposition","Ocean beds"],2,"Bauxite is a residual mass left after aluminium-silicate-rich rocks decompose and soluble constituents are removed."],
+  ["Which state was the largest bauxite producer in 2018–19?",["Jharkhand","Gujarat","Chhattisgarh","Odisha"],3,"Odisha produced about 65 percent, with Panchpatmali in Koraput district its most important deposit."],
+  ["Which belt is the leading producer of mica in India?",["Nellore belt","Koderma–Gaya–Hazaribagh","Ajmer","Balaghat"],1,"The Koderma–Gaya–Hazaribagh belt of Jharkhand leads; Nellore in Andhra Pradesh produces the best quality mica."],
+  ["Which coal is called metallurgical coal?",["Peat","Lignite","High-grade bituminous","Anthracite"],2,"High-grade bituminous coal, especially valuable for smelting iron in blast furnaces, is called metallurgical coal."],
+  ["Petroleum in India occurs mainly in which rock structures?",["Anticlines and fault traps of Tertiary rocks","Igneous veins","Placer sands","Metamorphic lodes"],0,"Oil is trapped in porous limestone or sandstone held down by non-porous rock, with gas above the oil."],
+  ["Where is India's largest wind farm cluster?",["Jaisalmer to Bikaner","Nagarcoil to Madurai","Bhuj to Rajkot","Nashik to Pune"],1,"The largest cluster extends from Nagarcoil to Madurai in Tamil Nadu."],
+  ["The monazite sands of Kerala are rich in which nuclear fuel?",["Uranium","Plutonium","Thorium","Radium"],2,"Monazite sands of Kerala are rich in thorium; uranium comes from Jharkhand and the Aravallis of Rajasthan."]
+];
+
+const GLOSSARY = [
+  ["Mineral","A homogeneous, naturally occurring substance with a definable internal structure."],
+  ["Ore","An accumulation of a mineral mixed with other elements, concentrated enough to be mined commercially."],
+  ["Veins & lodes","Mineral fillings in cracks, crevices, faults or joints of igneous and metamorphic rocks — smaller are veins, larger are lodes."],
+  ["Placer deposit","Minerals found in the alluvial sands of valley floors and the base of hills, not corroded by water."],
+  ["Manganese nodules","Mineral concretions rich in manganese found on the ocean bed."],
+  ["Magnetite","The finest iron ore — up to 70% iron, with excellent magnetic qualities."],
+  ["Hematite","The most industrially used iron ore in India — 50–60% iron."],
+  ["Metallurgical coal","High-grade bituminous coal, especially valuable for smelting iron in a blast furnace."],
+  ["Anticline / fault trap","Rock structures of the Tertiary age in which petroleum accumulates."],
+  ["Nodal industry","An industry on which many others depend — refineries supply synthetic textile, fertiliser and chemical industries."],
+  ["Gobar gas plant","A biogas plant using cattle dung, giving farmers both energy and improved manure."],
+  ["Rat-hole mining","Coal mining through long narrow family-dug tunnels in Meghalaya, declared illegal by the National Green Tribunal."]
+];
+
+class Component extends DCLogic {
+  state = { active: 0, indexOpen: false, occ: 0, coal: 2, open: {}, picks: {}, zone: "one", flipped: {}, mcqPicks: {}, present: false, stop: 0, nc: {}, narrow: false };
+
+  goStop(i) {
+    const n = (i + STOPS.length) % STOPS.length;
+    this.setState({ stop: n, present: true, indexOpen: false });
+    const el = document.querySelector(STOPS[n][0]);
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "smooth" });
+  }
+
+  componentDidMount() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("beneathIndia.progress") || "null");
+      if (saved && typeof saved === "object") {
+        this.setState({
+          picks: saved.picks || {},
+          mcqPicks: saved.mcqPicks || {},
+          coal: typeof saved.coal === "number" ? saved.coal : this.state.coal
+        });
+      }
+    } catch (e) {}
+    this.barRef = React.createRef();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.onScroll = () => {
+      const h = document.documentElement;
+      const total = h.scrollHeight - h.clientHeight;
+      const p = total > 0 ? Math.min(1, h.scrollTop / total) : 0;
+      if (this.barRef.current) this.barRef.current.style.transform = "scaleX(" + p + ")";
+    };
+    this.onScroll();
+    window.addEventListener("scroll", this.onScroll, { passive: true });
+
+    this.onKey = e => {
+      if (!this.state.present) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); this.goStop(this.state.stop + 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); this.goStop(this.state.stop - 1); }
+      else if (e.key === "Escape") this.setState({ present: false });
+    };
+    window.addEventListener("keydown", this.onKey);
+
+    this.onResize = () => {
+      const n = window.innerWidth < 900;
+      if (n !== this.state.narrow) this.setState({ narrow: n });
+    };
+    this.onResize();
+    window.addEventListener("resize", this.onResize);
+
+    const secs = CHAPTERS.map(c => document.getElementById(c[2].slice(1))).filter(Boolean);
+    this.spy = new IntersectionObserver(es => {
+      es.forEach(e => {
+        if (!e.isIntersecting) return;
+        const i = CHAPTERS.findIndex(c => c[2].slice(1) === e.target.id);
+        if (i >= 0 && i !== this.state.active) this.setState({ active: i });
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    secs.forEach(s => this.spy.observe(s));
+
+    const targets = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+    const show = t => { t.style.opacity = "1"; t.style.transform = "none"; };
+    if (!reduce && typeof IntersectionObserver === "function") {
+      let delivered = false;
+      targets.forEach(t => {
+        t.style.opacity = "0";
+        t.style.transform = "translateY(26px)";
+        t.style.transition = "opacity 850ms cubic-bezier(0.22,1,0.36,1), transform 850ms cubic-bezier(0.22,1,0.36,1)";
+      });
+      this.rev = new IntersectionObserver(es => {
+        delivered = true;
+        es.forEach(e => {
+          const r = e.target.getBoundingClientRect();
+          if (e.isIntersecting || (r.top < window.innerHeight && r.bottom > 0)) {
+            show(e.target);
+            this.rev.unobserve(e.target);
+          }
+        });
+      }, { rootMargin: "0px 0px -8% 0px" });
+      targets.forEach(t => this.rev.observe(t));
+      // Safety net: if the observer never delivers, reveal everything.
+      this.revFallback = setTimeout(() => {
+        if (!delivered) {
+          if (this.rev) this.rev.disconnect();
+          targets.forEach(show);
+        }
+      }, 700);
+      this.onRevScroll = () => {
+        targets.forEach(t => {
+          if (t.style.opacity === "1") return;
+          const r = t.getBoundingClientRect();
+          if (r.top < window.innerHeight * 0.95 && r.bottom > 0) show(t);
+        });
+      };
+      window.addEventListener("scroll", this.onRevScroll, { passive: true });
+      this.onRevScroll();
+    } else {
+      targets.forEach(show);
+    }
+    this.forceUpdate();
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener("scroll", this.onScroll);
+    window.removeEventListener("keydown", this.onKey);
+    window.removeEventListener("resize", this.onResize);
+    if (this.onRevScroll) window.removeEventListener("scroll", this.onRevScroll);
+    if (this.revFallback) clearTimeout(this.revFallback);
+    if (this.spy) this.spy.disconnect();
+    if (this.rev) this.rev.disconnect();
+  }
+
+  componentDidUpdate() {
+    try {
+      localStorage.setItem("beneathIndia.progress", JSON.stringify({
+        picks: this.state.picks, mcqPicks: this.state.mcqPicks, coal: this.state.coal
+      }));
+    } catch (e) {}
+  }
+
+  ncStyle(i) {
+    return "position:absolute;inset:0;transition:transform 620ms cubic-bezier(0.22,1,0.36,1);transform-style:preserve-3d;transform:rotateY(" +
+      (this.state.nc[i] ? "180deg" : "0deg") + ")";
+  }
+
+  cwItem(key, n, clue, ans) {
+    const shown = !!this.state.open["cw" + key];
+    return {
+      n, clue, shown: shown ? ans : "· · · ·",
+      reveal: () => this.setState(st => ({ open: Object.assign({}, st.open, { ["cw" + key]: !st.open["cw" + key] }) })),
+      style: "display:flex;gap:14px;align-items:baseline;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid oklch(0.19 0.012 55 / 0.16);padding:13px 2px;cursor:pointer;font-family:Spectral,Georgia,serif;color:oklch(0.26 0.012 55)",
+      ansStyle: "font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.14em;color:" +
+        (shown ? "oklch(0.52 0.15 45)" : "oklch(0.62 0.012 55)") + ";flex:none;min-width:96px;text-align:right"
+    };
+  }
+
+  tabStyle(on) {
+    return "border:1px solid oklch(0.19 0.012 55 / 0.2);border-bottom:none;background:" +
+      (on ? "oklch(0.90 0.016 82)" : "transparent") + ";color:" +
+      (on ? "oklch(0.2 0.012 55)" : "oklch(0.45 0.012 55)") +
+      ";padding:14px 22px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase";
+  }
+
+  renderVals() {
+    const s = this.state;
+    const ch = CHAPTERS[s.active] || CHAPTERS[0];
+    const occ = s.occ === 0
+      ? { k: "Igneous & metamorphic rocks",
+          b: "Minerals occur in the cracks, crevices, faults or joints of rocks. The smaller occurrences are called veins; the larger are called lodes. They form when minerals in molten or gaseous form are forced upward through cavities, cooling and solidifying as they rise.",
+          e: "Tin · Copper · Zinc · Lead" }
+      : { k: "Sedimentary rocks",
+          b: "Minerals occur in beds or layers, formed through deposition, accumulation and concentration in horizontal strata. Coal and some forms of iron ore form under long periods of great heat and pressure. Gypsum, potash salt and sodium salt form through evaporation, especially in arid regions.",
+          e: "Coal · Iron ore · Gypsum · Potash" };
+
+    const coal = COAL[s.coal];
+
+    const zone = s.zone;
+    const markLabel = { one: "1 MK", three: "3 MK", five: "5 MK", faq: "FAQ", ncert: "NCERT" };
+    const bank = BANK[zone] || [];
+    const items = bank.map(([q, a], i) => {
+      const key = zone + i;
+      const open = !!s.open[key];
+      return {
+        q, a, marks: markLabel[zone] || "", glyph: open ? "−" : "+",
+        toggle: () => this.setState(st => ({ open: Object.assign({}, st.open, { [key]: !st.open[key] }) })),
+        bodyStyle: "overflow:hidden;max-height:" + (open ? "900px" : "0") + ";opacity:" + (open ? "1" : "0") +
+          ";transition:max-height 460ms cubic-bezier(0.22,1,0.36,1),opacity 300ms ease"
+      };
+    });
+    const head = ZONE_HEAD[zone] || ["", ""];
+    const zones = ZONES.map(([id, label, sub]) => ({
+      label, sub,
+      pick: () => this.setState({ zone: id }),
+      style: "background:transparent;border:none;border-bottom:2px solid " +
+        (zone === id ? "oklch(0.52 0.15 45)" : "transparent") + ";color:" +
+        (zone === id ? "oklch(0.52 0.15 45)" : "oklch(0.42 0.012 55)") +
+        ";padding:14px 20px 12px;cursor:pointer;text-align:left;font-family:Spectral,Georgia,serif;transition:color 200ms ease,border-color 200ms ease"
+    }));
+    const cards = CARDS.map(([t, d], i) => {
+      const f = !!s.flipped[i];
+      const face = "position:absolute;inset:0;padding:22px 22px;display:flex;flex-direction:column;justify-content:space-between;transition:opacity 260ms ease";
+      return {
+        t, d,
+        flip: () => this.setState(st => ({ flipped: Object.assign({}, st.flipped, { [i]: !st.flipped[i] }) })),
+        style: "position:relative;height:170px;border:1px solid " +
+          (f ? "oklch(0.52 0.15 45 / 0.55)" : "oklch(0.19 0.012 55 / 0.2)") +
+          ";background:oklch(0.95 0.012 85);cursor:pointer;text-align:left;padding:0;transition:border-color 220ms ease",
+        frontStyle: face + ";opacity:" + (f ? "0" : "1") + ";pointer-events:none",
+        backStyle: face + ";opacity:" + (f ? "1" : "0") + ";pointer-events:none;justify-content:flex-start"
+      };
+    });
+
+    let score = 0;
+    const quiz = QUIZ.map(([q, options, correct, explain], i) => {
+      const pick = s.picks[i];
+      if (pick === correct) score++;
+      return {
+        num: String(i + 1).padStart(2, "0"), q, explain,
+        explainStyle: "margin:" + (pick === undefined ? "0" : "18px 0 0") + ";overflow:hidden;max-height:" +
+          (pick === undefined ? "0" : "220px") + ";opacity:" + (pick === undefined ? "0" : "1") +
+          ";font-size:15.5px;line-height:1.7;color:oklch(0.96 0.008 85 / 0.78);transition:max-height 360ms ease,opacity 280ms ease",
+        options: options.map((text, j) => {
+          let bg = "transparent", bd = "oklch(0.96 0.008 85 / 0.18)", col = "oklch(0.96 0.008 85 / 0.85)";
+          if (pick !== undefined) {
+            if (j === correct) { bg = "oklch(0.45 0.09 150)"; bd = "oklch(0.55 0.10 150)"; col = "oklch(0.97 0.008 85)"; }
+            else if (j === pick) { bg = "oklch(0.40 0.12 25)"; bd = "oklch(0.50 0.13 25)"; col = "oklch(0.97 0.008 85)"; }
+          }
+          return {
+            text,
+            pick: () => { if (this.state.picks[i] === undefined) this.setState(st => ({ picks: Object.assign({}, st.picks, { [i]: j }) })); },
+            style: "text-align:left;border:1px solid " + bd + ";background:" + bg + ";color:" + col +
+              ";padding:13px 16px;font-family:Spectral,Georgia,serif;font-size:16px;cursor:" +
+              (pick === undefined ? "pointer" : "default") + ";transition:background 220ms ease,border-color 220ms ease"
+          };
+        })
+      };
+    });
+    const answered = Object.keys(s.picks).filter(k => /^\d+$/.test(k)).length;
+    const verdict = answered === 0 ? "start anywhere"
+      : answered < 10 ? answered + " answered"
+      : score >= 9 ? "board ready"
+      : score >= 6 ? "revise the belts and shares"
+      : "read the acts again";
+
+    return {
+      barRef: this.barRef,
+      chapters: CHAPTERS.map(([num, title, href]) => ({ num, title, href })),
+      counter: (ch[0] || "01") + " / 28",
+      activeTitle: ch[1],
+      indexGlyph: s.indexOpen ? "×" : "≡",
+      toggleIndex: () => this.setState(st => ({ indexOpen: !st.indexOpen })),
+      closeIndex: () => this.setState({ indexOpen: false }),
+      indexPanelStyle: "width:290px;max-height:66vh;overflow:auto;border:1px solid oklch(0.19 0.012 55 / 0.25);background:oklch(0.95 0.012 85 / 0.97);backdrop-filter:blur(14px);box-shadow:0 30px 60px -24px oklch(0.14 0.012 55 / 0.45);display:" + (s.indexOpen ? "block" : "none"),
+      atlasFrameStyle: "width:100%;height:" + (s.narrow ? "1180px" : "880px") + ";border:none;display:block",
+      ncFlip0: () => this.setState(st => ({ nc: Object.assign({}, st.nc, { 0: !st.nc[0] }) })),
+      ncFlip1: () => this.setState(st => ({ nc: Object.assign({}, st.nc, { 1: !st.nc[1] }) })),
+      ncFlip2: () => this.setState(st => ({ nc: Object.assign({}, st.nc, { 2: !st.nc[2] }) })),
+      ncStyle0: this.ncStyle(0),
+      ncStyle1: this.ncStyle(1),
+      ncStyle2: this.ncStyle(2),
+      presentBarStyle: "display:" + (s.present ? "flex" : "none") +
+        ";align-items:center;gap:12px;background:oklch(0.16 0.012 55 / 0.96);backdrop-filter:blur(14px);border:1px solid oklch(0.78 0.13 62 / 0.4);padding:12px 14px;box-shadow:0 24px 50px -20px oklch(0.14 0.012 55 / 0.6)",
+      stopCount: "Stop " + (s.stop + 1) + " of " + STOPS.length + " · ← →",
+      stopTitle: STOPS[s.stop][1],
+      stopCue: STOPS[s.stop][2],
+      startPresent: () => this.goStop(0),
+      nextStop: () => this.goStop(s.stop + 1),
+      prevStop: () => this.goStop(s.stop - 1),
+      exitPresent: () => this.setState({ present: false }),
+      tabVeins: () => this.setState({ occ: 0 }),
+      tabBeds: () => this.setState({ occ: 1 }),
+      tabVeinsStyle: this.tabStyle(s.occ === 0),
+      tabBedsStyle: this.tabStyle(s.occ === 1),
+      occ1Kicker: occ.k, occ1Body: occ.b, occ1Examples: occ.e,
+      coalIndex: s.coal,
+      setCoal: e => this.setState({ coal: Number(e.target.value) }),
+      coalName: coal[0], coalCarbon: coal[1], coalBody: coal[2],
+      zones, items, cards,
+      zoneEyebrow: head[0], zoneTitle: head[1],
+      showList: zone !== "cards" && zone !== "last",
+      showCards: zone === "cards",
+      showLast: zone === "last",
+      showMcq: zone === "ncert",
+      mcq: MCQ.map(([q, options, correct, why], i) => {
+        const pick = s.mcqPicks[i];
+        return {
+          num: "(" + ["i", "ii", "iii", "iv"][i] + ")", q, why,
+          whyStyle: "margin:" + (pick === undefined ? "0" : "16px 0 0") + ";overflow:hidden;max-height:" +
+            (pick === undefined ? "0" : "180px") + ";opacity:" + (pick === undefined ? "0" : "1") +
+            ";font-size:15.5px;line-height:1.7;color:oklch(0.34 0.012 55);transition:max-height 340ms ease,opacity 260ms ease",
+          options: options.map((text, j) => {
+            let bg = "transparent", bd = "oklch(0.19 0.012 55 / 0.22)", col = "oklch(0.26 0.012 55)";
+            if (pick !== undefined) {
+              if (j === correct) { bg = "oklch(0.48 0.10 150)"; bd = "oklch(0.48 0.10 150)"; col = "oklch(0.97 0.01 85)"; }
+              else if (j === pick) { bg = "oklch(0.48 0.14 28)"; bd = "oklch(0.48 0.14 28)"; col = "oklch(0.97 0.01 85)"; }
+            }
+            return {
+              text: "(" + "abcd"[j] + ") " + text,
+              pick: () => { if (this.state.mcqPicks[i] === undefined) this.setState(st => ({ mcqPicks: Object.assign({}, st.mcqPicks, { [i]: j }) })); },
+              style: "text-align:left;border:1px solid " + bd + ";background:" + bg + ";color:" + col +
+                ";padding:11px 14px;font-family:Spectral,Georgia,serif;font-size:15.5px;cursor:" +
+                (pick === undefined ? "pointer" : "default") + ";transition:background 200ms ease,border-color 200ms ease"
+            };
+          })
+        };
+      }),
+      cwDown: CROSSWORD.down.map(([n, clue, ans]) => this.cwItem(n + "d", n, clue, ans)),
+      cwAcross: CROSSWORD.across.map(([n, clue, ans]) => this.cwItem(n + "a", n, clue, ans)),
+      dig: DIG.map(([t, d]) => ({ t, d })),
+      quiz, score, verdict,
+      resetQuiz: () => this.setState({ picks: {} }),
+
+      glossary: GLOSSARY.map(([t, d]) => ({ t, d }))
+    };
+  }
+}
+
+</script>
+</body>
+</html>
